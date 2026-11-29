@@ -325,7 +325,7 @@ export function InvitationDialog({
     (workspace?.ownerId === user?.id ? workspace?.ownerName : null) ||
     user?.email;
 
-  const letter = `${inviter} приглашает вас в компанию «${workspace?.company}», департамент «${department.name}», в MyCoo AI.
+  const letter = `${inviter} приглашает вас в компанию «${workspace?.company}», департамент «${department.name}», в MyCOO AI.
 Роль: ${ROLE_LABELS[role]}.
 Перейти и задать пароль: ${url}`;
 

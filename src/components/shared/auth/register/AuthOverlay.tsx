@@ -10,6 +10,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { useModalRouter } from "@/hooks/useModalRouter";
 import { useLaunch } from "@/store/launch.store";
 import SocialLogin from '../SocialLogin';
+import ConsentFields from '../ConsentFields';
 
 export function AuthOverlay() {
   const { state, closeModal, updateAuthStep } = useModalRouter();
@@ -151,6 +152,8 @@ export function AuthOverlay() {
                   error={flow.emailErr}
                 />
 
+                <ConsentFields value={flow.consents} onChange={flow.setConsents} disabled={flow.busy} />
+
                 <Button
                   type="submit"
                   variant="primary"
@@ -167,9 +170,6 @@ export function AuthOverlay() {
 
               <SocialLogin disabled={flow.busy} />
 
-              <p className="mono-label mt-6 text-fog/40">
-                продолжая, вы принимаете условия обработки данных
-              </p>
             </div>
           )}
 

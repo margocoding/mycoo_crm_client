@@ -109,14 +109,8 @@ const FOOT_NAV2 = [
 ];
 
 export function Footer() {
-  const [legalNote, setLegalNote] = useState("");
   const [isOfferOpen, setIsOfferOpen] = useState(false);
   const { launch } = useLaunch();
-
-  const legal = (doc: string) => (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    setLegalNote(`«${doc}» будет опубликован на этапе запуска продукта.`);
-  };
 
   const openOffer = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -211,27 +205,19 @@ export function Footer() {
                   Публичная оферта
                 </a>
                 <a
-                  href="#"
-                  onClick={legal("Политика конфиденциальности")}
+                  href="/legal/privacy"
                   className="text-[12.5px] text-fog underline decoration-line underline-offset-4 transition-colors hover:text-flux"
                 >
                   Политика конфиденциальности
                 </a>
               </div>
               <a
-                href="#"
-                onClick={legal("Пользовательское соглашение")}
+                href="/legal/personal-data"
                 className="text-[12.5px] text-fog underline decoration-line underline-offset-4 transition-colors hover:text-flux"
               >
-                Пользовательское соглашение
+                Обработка персональных данных
               </a>
 
-              {legalNote && (
-                <p className="mt-3 flex items-start gap-2 rounded-md border border-warn/25 bg-warn/5 px-3 py-2.5 font-mono text-[11px] leading-relaxed text-warn/90">
-                  <StatusDot color="var(--color-warn)" />
-                  {legalNote}
-                </p>
-              )}
             </div>
 
             <Button

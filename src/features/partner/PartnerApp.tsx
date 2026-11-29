@@ -55,10 +55,10 @@ export default function PartnerApp() {
     return () => { window.clearInterval(timer); window.removeEventListener('mycoo:session-expired', expirePartner); window.removeEventListener('mycoo:partner-admin-expired', expireAdmin); window.removeEventListener('storage', changedSession); window.removeEventListener('focus', refresh); };
   }, [scope]);
   useEffect(() => {
-    document.title = pathname.startsWith('/admin') ? 'Администрирование · Партнёры MyCoo' : 'Партнёрская программа · MyCoo';
+    document.title = pathname.startsWith('/admin') ? 'Администрирование · Партнёры MyCOO' : 'Партнёрская программа · MyCOO';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
-    return () => { document.title = 'MyCoo'; };
+    return () => { document.title = 'MyCOO'; };
   }, [pathname, hash]);
   const waiting = store.scope !== scope || store.loading || (!store.loaded && !store.loadError);
   if (waiting) return <div className="partner-ui"><DashboardBackground /><div className="p-empty" role="status">Загружаем кабинет…</div></div>;

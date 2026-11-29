@@ -156,6 +156,7 @@ export default function LiveMeetingSession({
           <section className="meeting-panel p-6 md:p-8">
             <div className="flex flex-wrap justify-between gap-3">
               <span className="text-sm text-flux">
+                {meeting.externalClient && 'Внешний клиент · '}
                 {meeting.departmentName}
               </span>
               <MeetingBadge status={meeting.status} />
@@ -478,6 +479,7 @@ export default function LiveMeetingSession({
               initial={{
                 title: meeting.title,
                 departmentId: meeting.departmentId,
+                externalClient: meeting.externalClient,
                 kind: meeting.kind,
                 objective: meeting.objective,
                 agenda:

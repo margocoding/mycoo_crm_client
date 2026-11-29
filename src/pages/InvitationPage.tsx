@@ -12,6 +12,8 @@ import { ROLE_LABELS, type InvitationInfo } from '@/types/team.types';
 import WorkspaceExitModal, { type WorkspaceExitTarget } from '@/components/shared/WorkspaceExitModal';
 import { workspaceConflict } from '@/lib/workspace-conflict';
 import SocialLogin from '@/components/shared/auth/SocialLogin';
+import ConsentFields from '@/components/shared/auth/ConsentFields';
+import { emptyConsents, requiredConsentsAccepted } from '@/lib/consents';
 import DashboardBackground from '@/components/layout/DashboardBackground';
 
 export default function InvitationPage() {
@@ -23,6 +25,7 @@ export default function InvitationPage() {
   const [error, setError] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
+  const [consents, setConsents] = useState(emptyConsents);
   const [pending, setPending] = useState(false);
   const [retry, setRetry] = useState(0);
   const [conflict, setConflict] = useState<WorkspaceExitTarget | null>(null);
@@ -38,8 +41,8 @@ export default function InvitationPage() {
     return () => controller.abort();
   }, [token, retry]);
   const isSignedIn = Boolean(info && user?.email.toLowerCase() === info.email.toLowerCase());
-  const valid = isSignedIn || (info?.existingAccount ? password.length > 0
-    : passwordRules(password).every((r) => r.ok) && password === confirmation);
+  const valid = isSignedIn || (requiredConsentsAccepted(consents) && (info?.existingAccount ? password.length > 0
+    : passwordRules(password).every((r) => r.ok) && password === confirmation));
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy.current || !valid) return;
@@ -50,7 +53,7 @@ export default function InvitationPage() {
     busy.current = true; setPending(true); setError('');
     try {
       const authenticated = useAuthStore.getState().user?.email.toLowerCase() === info?.email.toLowerCase();
-      const session = await teamApi.accept(token, authenticated ? undefined : password);
+      const session = await teamApi.accept(token, authenticated ? undefined : password, authenticated ? undefined : consents);
       useLaunchStore.getState().reset();
       localStorage.setItem('mycoo_workspace:' + session.user.id, session.workspaceId);
       useAuthStore.getState().saveSession(session.accessToken, session.user);
@@ -82,8 +85,9 @@ export default function InvitationPage() {
         <div className="mt-6 border-t border-line pt-6">
           <h2 className="font-display text-lg font-semibold text-snow">{isSignedIn ? 'Вы вошли в нужный аккаунт' : info.existingAccount ? 'Войдите в аккаунт' : 'Придумайте пароль'}</h2>
           <p className="mt-2 break-all text-sm text-fog">{info.email}</p>
-          {info.existingAccount && !isSignedIn && <p className="mt-2 text-xs leading-relaxed text-fog">Используйте пароль MyCoo или войдите через подключённый сервис.</p>}
+          {info.existingAccount && !isSignedIn && <p className="mt-2 text-xs leading-relaxed text-fog">Используйте пароль MyCOO или войдите через подключённый сервис.</p>}
           <form onSubmit={submit} className="mt-5">
+            {!isSignedIn && <ConsentFields value={consents} onChange={setConsents} disabled={pending} />}
             {!isSignedIn && <PasswordFields idPrefix="invite" mode={info.existingAccount ? 'login' : 'register'}
               password={password} confirmation={confirmation} onPasswordChange={(value) => { setPassword(value); setError(''); }}
               onConfirmationChange={setConfirmation} disabled={pending} />}

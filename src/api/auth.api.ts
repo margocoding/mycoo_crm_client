@@ -2,9 +2,10 @@ import { api } from "./base.api";
 import type { AuthRdo, CheckEmailRdo, UserRdo } from "@/types/auth.types";
 import { clearReferral, pendingReferral, pendingPartner } from "@/lib/referral";
 import type { OAuthProviderId } from '@/lib/oauth';
+import type { ConsentChoices } from '@/lib/consents';
 
 export interface OAuthProvider { id: OAuthProviderId; name: string; enabled: boolean; }
-export type OAuthExchange = (AuthRdo & { returnTo?: string }) | { requiresEmail: true; email?: string };
+export type OAuthExchange = (AuthRdo & { returnTo?: string }) | { requiresEmail: true; email?: string } | { requiresConsent: true };
 
 export const authApi = {
   providers: (signal?: AbortSignal) => api.get<OAuthProvider[]>('/auth/oauth/providers', { signal }).then((r) => r.data),
@@ -12,7 +13,7 @@ export const authApi = {
     api.post<{ authorizationUrl: string }>(`/auth/oauth/${provider}/start`, {
       ...input, partnerCode: pendingPartner(), referralCode: pendingReferral(),
     }).then((r) => r.data),
-  oauthExchange: (input: { ticket: string; codeVerifier: string; email?: string; code?: string }) =>
+  oauthExchange: (input: { ticket: string; codeVerifier: string; email?: string; code?: string; consents?: ConsentChoices }) =>
     api.post<OAuthExchange>('/auth/oauth/exchange', input).then((r) => r.data),
   async checkEmail(email: string): Promise<CheckEmailRdo> {
     const { data } = await api.post<CheckEmailRdo>("/auth/check-email", {
@@ -33,6 +34,7 @@ export const authApi = {
     email: string,
     password: string,
     code: string,
+    consents: ConsentChoices,
   ): Promise<AuthRdo> {
     const { data } = await api.post<AuthRdo>("/auth/register", {
       email,
@@ -40,6 +42,7 @@ export const authApi = {
       code,
       referralCode: pendingReferral(),
       partnerCode: pendingPartner(),
+      consents,
     });
     clearReferral();
     return data;
@@ -49,8 +52,10 @@ export const authApi = {
     email: string,
     password: string,
     code: string,
+    consents?: ConsentChoices,
   ): Promise<AuthRdo> {
     const { data } = await api.post<AuthRdo>("/auth/login", {
+      consents,
       email,
       password,
       code,

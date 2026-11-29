@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from "react";
 import { passwordRules } from "@/lib/password";
 import { authApi } from "@/api/auth.api";
+import { emptyConsents, requiredConsentsAccepted } from '@/lib/consents';
 import { useAuthStore } from "@/store/auth.store";
 import type { AuthStep } from "@/hooks/useModalRouter";
 
@@ -42,6 +43,7 @@ export function useAuthFlow(
   const [attempt, setAttempt] = useState(0);
   const [timer, setTimer] = useState(RESEND_SECONDS);
   const [sent, setSent] = useState(false);
+  const [consents, setConsents] = useState(emptyConsents);
 
   const boxRefs = useRef<(HTMLInputElement | null)[]>([]);
   const failTimeoutRef = useRef<number | null>(null);
@@ -76,6 +78,7 @@ export function useAuthFlow(
     verifiedCode.current = null;
     challengeSent.current = false;
     updateAuthStep("email");
+    setConsents(emptyConsents());
     setAuthMode(null);
     setSent(false);
     setDigits(EMPTY_DIGITS);
@@ -100,6 +103,7 @@ export function useAuthFlow(
     if (!open) return;
 
     setChecking(false);
+    setConsents(emptyConsents());
     setSubmitting(false);
     setVerifying(false);
     busyRef.current = false;
@@ -148,6 +152,10 @@ export function useAuthFlow(
     if (!isValidEmail(email)) {
       setEmailErr("Формат email не распознан — проверьте адрес.");
       setAttempt((current) => current + 1);
+      return;
+    }
+    if (!requiredConsentsAccepted(consents)) {
+      setEmailErr('Подтвердите согласие на обработку данных и условия оферты.');
       return;
     }
 
@@ -204,7 +212,7 @@ export function useAuthFlow(
       busyRef.current = true;
 
       try {
-        const { accessToken, user } = await authApi.login(email, pw, code);
+        const { accessToken, user } = await authApi.login(email, pw, code, consents);
         saveSession(accessToken, user);
         updateAuthStep("complete", { mode: "login", email });
         setStep(4);
@@ -234,7 +242,7 @@ export function useAuthFlow(
     busyRef.current = true;
 
     try {
-      const { accessToken, user } = await authApi.register(email, pw, code);
+      const { accessToken, user } = await authApi.register(email, pw, code, consents);
       saveSession(accessToken, user);
       updateAuthStep("complete", { mode: "register", email });
       setStep(4);
@@ -348,6 +356,8 @@ export function useAuthFlow(
   };
 
   return {
+    consents,
+    setConsents,
     step,
     mode,
     checking,

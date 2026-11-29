@@ -9,6 +9,8 @@ import { useLaunchStore } from '@/store/launch.store';
 import Button from '@/components/ui/Button';
 import { Logo } from '@/components/icons';
 import DashboardBackground from '@/components/layout/DashboardBackground';
+import ConsentFields from '@/components/shared/auth/ConsentFields';
+import { emptyConsents, requiredConsentsAccepted } from '@/lib/consents';
 
 const exchanges = new Map<string, Promise<OAuthExchange>>();
 function exchangeOnce(ticket: string, codeVerifier: string) {
@@ -27,7 +29,8 @@ export default function OAuthCallbackPage() {
   const navigate = useNavigate();
   const ticket = params.get('ticket') || '';
   const [attempt] = useState(currentOAuthAttempt);
-  const [phase, setPhase] = useState<'loading' | 'email' | 'code' | 'error'>('loading');
+  const [phase, setPhase] = useState<'loading' | 'consent' | 'email' | 'code' | 'error'>('loading');
+  const [consents, setConsents] = useState(emptyConsents);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -36,6 +39,7 @@ export default function OAuthCallbackPage() {
   const completed = useRef(false);
   const submitBusy = useRef(false);
   async function finish(result: OAuthExchange) {
+    if ('requiresConsent' in result) { setPhase('consent'); return; }
     if ('requiresEmail' in result) { setEmail(result.email || ''); setPhase('email'); return; }
     if (completed.current) return;
     completed.current = true;
@@ -73,11 +77,19 @@ export default function OAuthCallbackPage() {
     catch (cause) { setError(errorMessage(cause)); }
     finally { submitBusy.current = false; setPending(false); }
   }
+  async function acceptConsents(event: FormEvent) {
+    event.preventDefault();
+    if (!attempt || submitBusy.current || !requiredConsentsAccepted(consents)) return;
+    submitBusy.current = true; setPending(true); setError('');
+    try { await finish(await authApi.oauthExchange({ ticket, codeVerifier: attempt.codeVerifier, consents })); }
+    catch (cause) { setError(errorMessage(cause)); }
+    finally { submitBusy.current = false; setPending(false); }
+  }
   async function confirm(event: FormEvent) {
     event.preventDefault();
     if (!attempt || submitBusy.current || !/^\d{6}$/.test(code)) return;
     submitBusy.current = true; setPending(true); setError('');
-    try { await finish(await authApi.oauthExchange({ ticket, codeVerifier: attempt.codeVerifier, email: email.trim(), code })); }
+    try { await finish(await authApi.oauthExchange({ ticket, codeVerifier: attempt.codeVerifier, email: email.trim(), code, consents })); }
     catch (cause) { setError(errorMessage(cause)); }
     finally { submitBusy.current = false; setPending(false); }
   }
@@ -85,10 +97,14 @@ export default function OAuthCallbackPage() {
     <DashboardBackground />
     <section className="glass w-full max-w-md rounded-xl border border-line p-6 sm:p-8">
       <Link to="/" className="inline-flex items-center gap-3 text-snow"><Logo className="h-8 w-8" /><span className="font-display text-sm font-bold tracking-[0.2em]">MYCOO</span></Link>
-      <h1 className="mt-7 font-display text-2xl font-semibold text-snow">{phase === 'loading' ? 'Завершаем вход…' : phase === 'error' ? 'Вход не завершён' : 'Подтвердите email'}</h1>
+      <h1 className="mt-7 font-display text-2xl font-semibold text-snow">{phase === 'loading' ? 'Завершаем вход…' : phase === 'error' ? 'Вход не завершён' : phase === 'consent' ? 'Условия использования MyCOO' : 'Подтвердите email'}</h1>
+      {phase === 'consent' && <form onSubmit={acceptConsents}>
+        <ConsentFields value={consents} onChange={setConsents} disabled={pending} />
+        <Button type="submit" tone="flux" disabled={pending || !requiredConsentsAccepted(consents)} className="w-full">{pending ? 'Подождите…' : 'Продолжить'}</Button>
+      </form>}
       {phase === 'loading' && <p role="status" className="mt-4 text-sm text-fog">Подключаем ваш аккаунт.</p>}
       {phase === 'email' && <form onSubmit={sendCode} className="mt-4 space-y-4">
-        <p className="text-sm leading-relaxed text-fog">Укажите рабочий email. Если у вас уже есть аккаунт MyCoo, используйте его адрес — так сохранятся ваша компания и данные.</p>
+        <p className="text-sm leading-relaxed text-fog">Укажите рабочий email. Если у вас уже есть аккаунт MyCOO, используйте его адрес — так сохранятся ваша компания и данные.</p>
         <label className="block text-sm">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={pending} className="mt-2 block w-full rounded-md border border-line bg-void px-3 py-3 text-snow outline-none focus:border-flux" /></label>
         <Button type="submit" tone="flux" disabled={pending} className="w-full">{pending ? 'Отправляем…' : 'Получить код'}</Button>
       </form>}

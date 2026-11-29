@@ -17,6 +17,7 @@ export interface Meeting {
   duration: number;
   departmentId: string;
   organizerId: string;
+  externalClient?: boolean;
   participants: MeetingParticipant[];
   agenda: string;
   status: MeetingStatus;
@@ -37,6 +38,7 @@ export type MeetingDraft = Pick<
   | 'startsAt'
   | 'duration'
   | 'departmentId'
+  | 'externalClient'
   | 'participants'
   | 'agenda'
   | 'waitingRoom'

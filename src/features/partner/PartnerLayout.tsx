@@ -4,7 +4,7 @@ import { LuArrowUpRight, LuBell, LuChartNoAxesCombined, LuCreditCard, LuListChec
 import { Logo } from '@/components/icons';
 import { usePartnerStore } from './partner.store';
 
-export function PartnerBrand() { return <Link to="/partner" className="p-brand" aria-label="MyCoo — партнёрская программа"><Logo />MYCOO</Link>; }
+export function PartnerBrand() { return <Link to="/partner" className="p-brand" aria-label="MyCOO — партнёрская программа"><Logo />MYCOO</Link>; }
 
 const partnerNav = [
   { to: '/partner/account', label: 'Обзор', icon: LuChartNoAxesCombined },
@@ -61,5 +61,5 @@ export function PartnerPublicHeader() {
   return <header className="p-public-header"><div className="p-brand"><PartnerBrand /><small>Партнёрам</small></div><nav aria-label="Партнёрская программа"><a href="/partner#how-it-works">Как это работает</a><Link className="p-button small" to="/partner/account">Кабинет партнёра <LuArrowUpRight aria-hidden="true" /></Link></nav></header>;
 }
 export function PartnerPublicFooter() {
-  return <footer className="p-public-footer"><span>© {new Date().getFullYear()} MyCoo · Партнёрская программа</span><div><Link to="/">Сайт MyCoo</Link><Link to="/admin">Администратор</Link></div></footer>;
+  return <footer className="p-public-footer"><span>© {new Date().getFullYear()} MyCOO · Партнёрская программа</span><div><Link to="/">Сайт MyCOO</Link><Link to="/legal/privacy">Конфиденциальность</Link><Link to="/legal/offer">Оферта</Link><Link to="/admin">Администратор</Link></div></footer>;
 }
