@@ -6,6 +6,8 @@ import { errorMessage } from '../../api/base.api';
 import { useAuthStore } from '../../store/auth.store';
 import { usePartnerStore } from './partner.store';
 import { PartnerPublicFooter, PartnerPublicHeader } from './PartnerLayout';
+import ConsentFields from '@/components/shared/auth/ConsentFields';
+import { emptyConsents, requiredConsentsAccepted } from '@/lib/consents';
 
 export function PartnerAuthForm() {
   const navigate = useNavigate();
@@ -17,9 +19,11 @@ export function PartnerAuthForm() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [consents, setConsents] = useState(emptyConsents);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    if (!requiredConsentsAccepted(consents)) { setError('Подтвердите согласие на обработку данных и условия оферты.'); return; }
     setError(''); setNotice(''); setBusy(true);
     try {
       if (!mode) {
@@ -28,7 +32,7 @@ export function PartnerAuthForm() {
         setNotice('Код отправлен на вашу почту.');
       } else {
         if (mode === 'register' && password !== confirmation) { setError('Пароли не совпадают.'); return; }
-        const result = await authApi[mode](email.trim(), password, code.trim());
+        const result = await authApi[mode](email.trim(), password, code.trim(), consents);
         useAuthStore.getState().saveSession(result.accessToken, result.user);
         await usePartnerStore.getState().load('partner');
         const state = usePartnerStore.getState();
@@ -46,15 +50,16 @@ export function PartnerAuthForm() {
     finally { setBusy(false); }
   }
   return <form onSubmit={submit} className="p-form">
-    <p className="p-muted">Если у вас уже есть аккаунт MyCoo, используйте тот же email и пароль.</p>
+    <p className="p-muted">Если у вас уже есть аккаунт MyCOO, используйте тот же email и пароль.</p>
     <label className="p-field"><span>Email</span><input type="email" autoComplete="email" required maxLength={150} value={email} readOnly={Boolean(mode)} onChange={event => setEmail(event.target.value)} /></label>
     {mode && <>
       <button className="p-button small" type="button" disabled={busy} onClick={() => { setMode(null); setCode(''); setPassword(''); setConfirmation(''); setNotice(''); setError(''); }}>Другой email</button>
       <label className="p-field"><span>Код из письма</span><input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, ''))} /></label>
-      <label className="p-field"><span>{mode === 'register' ? 'Придумайте пароль' : 'Пароль от MyCoo'}</span><input type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={128} required value={password} onChange={event => setPassword(event.target.value)} /></label>
+      <label className="p-field"><span>{mode === 'register' ? 'Придумайте пароль' : 'Пароль от MyCOO'}</span><input type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={128} required value={password} onChange={event => setPassword(event.target.value)} /></label>
       {mode === 'register' && <small className="p-muted">От 8 до 128 символов: строчные и заглавные буквы и хотя бы одна цифра.</small>}
       {mode === 'register' && <label className="p-field"><span>Повторите пароль</span><input type="password" autoComplete="new-password" minLength={8} maxLength={128} required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>}
     </>}
+    <ConsentFields value={consents} onChange={setConsents} disabled={busy} />
     {notice && <p className="p-notice success" role="status">{notice}</p>}
     {error && <p className="p-notice warning" role="alert">{error}</p>}
     <button className="p-button primary" type="submit" disabled={busy}>{busy ? 'Подождите…' : !mode ? 'Получить код' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}<LuArrowRight aria-hidden="true" /></button>

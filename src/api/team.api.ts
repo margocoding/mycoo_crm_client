@@ -1,4 +1,5 @@
 import { api } from './base.api';
+import type { ConsentChoices } from '@/lib/consents';
 import type { AcceptedInvitation, Department, DepartmentRole, Invitation, InvitationInfo, InvitationInput, Team } from '@/types/team.types';
 
 const path = (workspaceId: string) => '/workspace/' + encodeURIComponent(workspaceId) + '/team';
@@ -22,6 +23,6 @@ export const teamApi = {
     api.patch(path(workspaceId) + '/members/' + userId + '/departments', { departmentIds }),
   invitation: (token: string, signal?: AbortSignal) =>
     api.get<InvitationInfo>('/invitations/' + encodeURIComponent(token), { signal }).then((r) => r.data),
-  accept: (token: string, password?: string) =>
-    api.post<AcceptedInvitation>('/invitations/' + encodeURIComponent(token) + '/accept', { password }).then((r) => r.data),
+  accept: (token: string, password?: string, consents?: ConsentChoices) =>
+    api.post<AcceptedInvitation>('/invitations/' + encodeURIComponent(token) + '/accept', { password, consents }).then((r) => r.data),
 };

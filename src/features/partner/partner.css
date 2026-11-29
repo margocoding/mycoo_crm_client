@@ -38,6 +38,11 @@
 .partner-ui a:hover {
   color: var(--p-accent);
 }
+.partner-ui .consent-fields a {
+  color: var(--p-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .partner-ui :focus-visible {
   outline: 2px solid var(--p-accent);
   outline-offset: 4px;
@@ -783,6 +788,7 @@
   padding: 85px 0 80px;
 }
 .partner-ui .p-hero h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(32px,3.7vw,47px);
   line-height: 1.34;
   letter-spacing: -.045em;
@@ -989,6 +995,7 @@
 }
 .partner-ui .p-public-footer>div {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
 }
 .partner-ui .p-registration {
@@ -1301,7 +1308,7 @@
     min-height: 44px;
   }
   .partner-ui .p-hero h1 {
-    font-size: 31px;
+    font-size: clamp(25px,8vw,31px);
   }
   .partner-ui .p-hero {
     padding-top: 32px;

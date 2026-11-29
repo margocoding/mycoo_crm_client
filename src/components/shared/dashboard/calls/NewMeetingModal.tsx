@@ -47,11 +47,12 @@ export default function NewMeetingModal({
   const [departmentId, setDepartmentId] = useState(
     meeting?.departmentId || initial?.departmentId || departments[0]?.id || "",
   );
+  const [externalClient, setExternalClient] = useState(meeting?.externalClient ?? initial?.externalClient ?? false);
   const [duration, setDuration] = useState(
     meeting?.duration || (quick ? 30 : 45),
   );
   const [agenda, setAgenda] = useState(
-    meeting?.agenda || initial?.agenda || "",
+    meeting?.agenda ?? initial?.agenda ?? "",
   );
   const [participants, setParticipants] = useState<MeetingParticipant[]>(
     meeting?.participants.map(({ personId, role }) => ({ personId, role })) || [
@@ -119,6 +120,7 @@ export default function NewMeetingModal({
         startsAt: when.toISOString(),
         duration,
         departmentId,
+        externalClient,
         agenda: agenda.trim(),
         participants,
         waitingRoom,
@@ -145,7 +147,7 @@ export default function NewMeetingModal({
       <form onSubmit={submit} className="space-y-5">
         <p className="text-sm text-fog">
           {live
-            ? "Участники получат приглашение в MyCoo и на почту, если она настроена."
+            ? "Участники получат приглашение в MyCOO и на почту, если она настроена."
             : "Планируйте разговор в контексте отдела. В прототипе приглашения не отправляются."}
         </p>
         <label className="meeting-field">
@@ -225,16 +227,28 @@ export default function NewMeetingModal({
         <label className="meeting-field">
           Департамент
           <select
-            value={departmentId}
-            onChange={(e) => changeDepartment(e.target.value)}
+            value={externalClient ? '__external__' : departmentId}
+            onChange={(e) => {
+              setExternalClient(e.target.value === '__external__');
+              if (e.target.value !== '__external__') changeDepartment(e.target.value);
+            }}
           >
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
             ))}
+            <option value="__external__">Внешний клиент</option>
           </select>
         </label>
+        {externalClient && <div className="space-y-3 rounded-lg border border-flux/25 bg-flux/5 p-4">
+          <label className="meeting-field">Ответственный отдел
+            <select value={departmentId} onChange={e => changeDepartment(e.target.value)} required>
+              {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </label>
+          <p className="text-xs leading-relaxed text-fog">После создания встречи скопируйте ссылку и отправьте клиенту. Он сможет подключиться без регистрации. Протокол и задачи останутся в ответственном отделе.</p>
+        </div>}
         <fieldset>
           <legend className="mb-3 text-sm font-semibold text-mist">
             Участники <span className="text-fog">· {participants.length}</span>

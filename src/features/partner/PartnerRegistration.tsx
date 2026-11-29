@@ -30,7 +30,7 @@ export default function PartnerRegistration() {
     <main className="p-registration">
       <div>
         <Link className="p-muted" to="/partner"><LuArrowLeft aria-hidden="true" style={{ display: 'inline', marginRight: 8 }} />О программе</Link>
-        <h1>Станьте партнёром MyCoo</h1>
+        <h1>Станьте партнёром MyCOO</h1>
         <p>Участвовать может каждый. Войдите в аккаунт и заполните профиль — партнёрская ссылка появится сразу.</p>
         <ul className="p-rule-list">
           <li><LuCheck aria-hidden="true" /><span>Персональная ссылка для приглашений</span></li>

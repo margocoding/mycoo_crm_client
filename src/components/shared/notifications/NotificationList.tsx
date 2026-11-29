@@ -14,7 +14,7 @@ export function NotificationList({ items, pending, onRead, compact = false }: {
           <Icon aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${item.kind === 'ROLE_CHANGED' ? 'text-ion' : 'text-flux'}`} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-fog/70">
-              <span>{{ROLE_CHANGED:'Изменение роли',TASK_ASSIGNED:'Назначение задачи',MEETING_INVITED:'Приглашение на встречу',MEETING_PROTOCOL:'Протокол встречи',AI_BUDGET:'AI-бюджет'}[item.kind]}</span>
+              <span>{{ROLE_CHANGED:'Изменение роли',TASK_ASSIGNED:'Назначение задачи',MEETING_INVITED:'Приглашение на встречу',MEETING_PROTOCOL:'Протокол встречи',AI_BUDGET:'IQ points'}[item.kind]}</span>
               {!item.readAt && <span className="text-flux">Новое</span>}
               <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
             </div>

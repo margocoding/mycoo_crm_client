@@ -23,11 +23,13 @@ import { useModalRouter } from "./hooks/useModalRouter";
 import { captureReferral } from './lib/referral';
 
 const PartnerApp = lazy(() => import('./features/partner/PartnerApp'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
 
 export default function App() {
   const { state, closeModal } = useModalRouter();
   const location = useLocation();
   useEffect(() => { captureReferral(location.search); }, [location.search]);
+  if (location.pathname.startsWith('/legal/')) return <Suspense fallback={<p role="status" className="p-6 text-fog">Загружаем документ…</p>}><LegalPage /></Suspense>;
   if (location.pathname === '/auth/oauth/callback') return <OAuthCallbackPage />;
   if (location.pathname.startsWith('/meetings/recordings/')) {
     return <Routes><Route path="/meetings/recordings/:token" element={<SharedMeetingRecordingPage />} /></Routes>;

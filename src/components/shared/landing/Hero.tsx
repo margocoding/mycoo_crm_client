@@ -152,11 +152,7 @@ export default function Hero() {
           </h1>
 
           <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-fog md:text-[17px]">
-            AI превращает информацию компании в{" "}
-            <span className="font-semibold text-mist">управленческие решения</span>,{" "}
-            <span className="font-semibold text-mist">задачи</span>,{" "}
-            <span className="font-semibold text-mist">контроль</span> и{" "}
-            <span className="font-semibold text-mist">договорённости</span>.
+            MyCOO – цифровой операционный директор на базе искусственного интеллекта, который помогает предпринимателям управлять бизнесом, контролировать задачи и процессы, проводить видеовстречи, фиксировать договорённости, принимать обоснованные решения и достигать поставленных целей.
           </p>
 
           <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">

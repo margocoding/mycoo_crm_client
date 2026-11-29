@@ -52,7 +52,7 @@ export function AdminLedger() {
     else if (dialog === 'refund') result = await store.refundPayment(paymentId, value, reason.trim());
     else result = await store.adjustCommission(partnerId, value, reason.trim(), paymentId.trim() || undefined);
     if (!result.ok) { setError(result.error); return; }
-    setNotice(dialog === 'payment' ? 'Оплата учтена по условиям программы.' : dialog === 'refund' ? 'Возврат сохранён. Изменение комиссии добавлено отдельной записью.' : 'Корректировка добавлена отдельной записью.');
+    setNotice(dialog === 'payment' ? 'Оплата учтена по условиям программы.' : dialog === 'refund' ? 'Возврат сохранён. Изменение вознаграждения добавлено отдельной записью.' : 'Корректировка добавлена отдельной записью.');
     setDialog(null);
   }
 
@@ -61,7 +61,7 @@ export function AdminLedger() {
     {notice && <p className="p-notice success" role="status">{notice}</p>}
     <div className="p-stats">
       <div className="p-stat"><span>Начисления с оплат</span><strong><Money value={store.ledger.filter(entry => entry.kind === 'commission').reduce((sum, entry) => sum + entry.amount, 0)} /></strong><small>За всё время</small></div>
-      <div className="p-stat"><span>Возвраты комиссии</span><strong><Money value={store.ledger.filter(entry => entry.kind === 'refund').reduce((sum, entry) => sum + entry.amount, 0)} /></strong><small>После возвратов клиентам</small></div>
+      <div className="p-stat"><span>Возвраты вознаграждения</span><strong><Money value={store.ledger.filter(entry => entry.kind === 'refund').reduce((sum, entry) => sum + entry.amount, 0)} /></strong><small>После возвратов клиентам</small></div>
       <div className="p-stat"><span>Корректировки</span><strong><Money value={store.ledger.filter(entry => entry.kind === 'adjustment').reduce((sum, entry) => sum + entry.amount, 0)} /></strong><small>С указанной причиной</small></div>
       <div className="p-stat"><span>Операций в истории</span><strong>{store.ledger.length}</strong><small>Сохранённые записи</small></div>
     </div>
@@ -81,7 +81,7 @@ export function AdminLedger() {
       <p className="p-muted" style={{ marginTop: 20 }}>Сохранённые операции не редактируются. Чтобы изменить сумму, добавьте корректировку с причиной.</p>
     </section>
     {dialog && <Modal title={dialog === 'payment' ? 'Добавить оплату' : dialog === 'refund' ? 'Возврат оплаты' : 'Корректировка начисления'} onClose={() => { if (!store.mutating) setDialog(null); }}>
-      <p className="p-muted">{dialog === 'payment' ? 'Выберите клиента и укажите оплату. Повторная оплата с тем же ID не создаст второе начисление.' : dialog === 'refund' ? 'Возврат уменьшит комиссию партнёра. Исходная оплата останется в истории.' : 'Положительная сумма увеличит баланс, отрицательная — уменьшит. Исходные записи останутся в истории.'}</p>
+      <p className="p-muted">{dialog === 'payment' ? 'Выберите клиента и укажите оплату. Повторная оплата с тем же ID не создаст второе начисление.' : dialog === 'refund' ? 'Возврат уменьшит вознаграждение партнёра. Исходная оплата останется в истории.' : 'Положительная сумма увеличит баланс, отрицательная — уменьшит. Исходные записи останутся в истории.'}</p>
       <form className="p-form" onSubmit={submit}>
         {dialog === 'adjustment' && <label className="p-field"><span>Партнёр</span><select value={partnerId} onChange={event => setPartnerId(event.target.value)} required><option value="" disabled>Выберите партнёра</option>{store.partners.map(partner => <option key={partner.id} value={partner.id}>{partner.name} · {partner.company || partner.email}</option>)}</select></label>}
         {dialog === 'payment' && <label className="p-field"><span>Клиент и ID привлечения</span><select value={referralId} onChange={event => setReferralId(event.target.value)} required><option value="" disabled>Выберите клиента</option>{store.referrals.map(referral => <option key={referral.id} value={referral.id}>{referral.company} · {referral.id}</option>)}</select></label>}

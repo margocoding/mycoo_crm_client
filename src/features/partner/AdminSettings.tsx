@@ -58,11 +58,11 @@ export function AdminSettings() {
     <div className="p-page-head"><div><span className="p-kicker">Управление программой</span><h1>Настройки</h1><p>Условия для партнёров и доступ к кабинету администратора.</p></div></div>
     <div className="p-grid-2" style={{ alignItems: 'start' }}>
       <section className="p-panel">
-        <div className="p-panel-head"><div><h2><LuSlidersHorizontal aria-hidden="true" /> Условия программы</h2><p className="p-muted">График выплат общий для всех партнёров. Условия комиссии применяются к новым начислениям, история сохраняется.</p></div></div>
+        <div className="p-panel-head"><div><h2><LuSlidersHorizontal aria-hidden="true" /> Условия программы</h2><p className="p-muted">График выплат общий для всех партнёров. Условия вознаграждения применяются к новым начислениям, история сохраняется.</p></div></div>
         <form onSubmit={saveTerms} className="p-form">
-          <div className="p-grid-2"><label className="p-field"><span>Комиссия партнёра, %</span><input type="number" min="0" max="100" step="1" value={percent} onChange={event => { setPercent(event.target.value); setTermsNotice(''); }} required /></label><label className="p-field"><span>Период начислений, мес.</span><input type="number" min="1" max="120" step="1" value={months} onChange={event => { setMonths(event.target.value); setTermsNotice(''); }} required /></label></div>
+          <div className="p-grid-2"><label className="p-field"><span>Вознаграждение партнёра, %</span><input type="number" min="0" max="100" step="1" value={percent} onChange={event => { setPercent(event.target.value); setTermsNotice(''); }} required /></label><label className="p-field"><span>Период начислений, мес.</span><input type="number" min="1" max="120" step="1" value={months} onChange={event => { setMonths(event.target.value); setTermsNotice(''); }} required /></label></div>
           <div className="p-grid-2">
-            {/* Удержание комиссии временно отключено вместе с настройкой на сервере. */}
+            {/* Удержание вознаграждения временно отключено вместе с настройкой на сервере. */}
             <label className="p-field"><span>Минимальная выплата, ₽</span><input type="number" min="0.01" step="0.01" value={minimum} onChange={event => { setMinimum(event.target.value); setTermsNotice(''); }} required /></label>
           </div>
           <div className="p-grid-2">
@@ -70,7 +70,7 @@ export function AdminSettings() {
             <label className="p-field"><span>Первая дата выплаты</span><input type="date" value={payoutAnchorDate} onChange={event => { setPayoutAnchorDate(event.target.value); setTermsNotice(''); }} aria-describedby="payout-schedule-hint" required /></label>
           </div>
           <p className="p-muted" id="payout-schedule-hint">Следующие даты считаются от первой по московскому времени. Если такого дня в месяце нет, выплата приходится на последний день месяца. Заявки можно подавать в любое время.</p>
-          <p className="p-muted">Период начислений отсчитывается от регистрации привлечённого клиента.</p>
+          <p className="p-muted">Период начислений отсчитывается от первой оплаты привлечённого клиента.</p>
           {termsError && <p className="p-notice warning" role="alert">{termsError}</p>}
           {termsNotice && <p className="p-notice success" role="status">{termsNotice}</p>}
           <button className="p-button primary" type="submit" disabled={store.mutating}><LuSave aria-hidden="true" /> Сохранить условия</button>
