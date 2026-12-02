@@ -7,12 +7,14 @@ export function AdminLogin() {
   const { adminAuthenticated, loginAdmin } = usePartnerStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const destination = from && (from === '/admin' || from.startsWith('/admin/')) && from !== '/admin/login' ? from : '/admin';
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (adminAuthenticated) return <Navigate to="/admin" replace />;
+  if (adminAuthenticated) return <Navigate to={destination} replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,8 +27,7 @@ export function AdminLogin() {
         setError(result.error);
         return;
       }
-      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-      navigate(from?.startsWith('/admin') && from !== '/admin/login' ? from : '/admin', { replace: true });
+      navigate(destination, { replace: true });
     } catch {
       setError('Не удалось войти. Повторите попытку.');
     } finally {
@@ -38,9 +39,9 @@ export function AdminLogin() {
     <div className="p-auth p-panel">
       <div className="p-page-head" style={{ marginBottom: 24 }}>
         <div>
-          <span className="p-kicker">Управление программой</span>
+          <span className="p-kicker">Управление MyCOO</span>
           <h1>Вход администратора</h1>
-          <p>Партнёры, начисления и заявки на выплату — в одном кабинете.</p>
+          <p>Обращения пользователей, партнёры и выплаты — в одном кабинете.</p>
         </div>
       </div>
         <form onSubmit={submit} className="p-form">

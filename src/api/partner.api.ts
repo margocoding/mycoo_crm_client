@@ -19,7 +19,7 @@ export function saveAdminToken(token: string | null) {
 }
 
 // An administrator session must not enter the CRM authorization interceptor.
-const adminApi = axios.create({ baseURL: import.meta.env.VITE_API_URL || '', timeout: 20_000 });
+export const adminApi = axios.create({ baseURL: import.meta.env.VITE_API_URL || '', timeout: 20_000 });
 installApiRetry(adminApi, { getSession: getAdminToken });
 adminApi.interceptors.request.use(config => {
   const token = getAdminToken();
