@@ -14,7 +14,7 @@ export default function SubscriptionPage() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-xl font-bold text-snow">Подписка MyCOO</h1>
-        <div className="flex flex-wrap gap-4 text-sm text-flux">{hasAccess && <Link to="/dashboard/main">В рабочее пространство</Link>}<Link to="/">На сайт</Link><button onClick={clearSession}>Выйти</button></div>
+        <div className="flex flex-wrap gap-4 text-sm text-flux">{hasAccess && <Link to="/dashboard/main">В рабочее пространство</Link>}<Link to="/support">Поддержка</Link><Link to="/">На сайт</Link><button onClick={clearSession}>Выйти</button></div>
       </div>
       <div className="glass rounded-xl border border-line"><SubscriptionContent /></div>
     </div>

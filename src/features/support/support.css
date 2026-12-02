@@ -1,0 +1,83 @@
+.support-ui { color: #e9edf7; min-width: 0; }
+.support-ui *, .support-ui *::before, .support-ui *::after { box-sizing: border-box; }
+.support-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 22px; }
+.support-ui .support-eyebrow { color: #72d6fc; font-size: 10px; letter-spacing: .18em; margin: 0 0 12px; }
+.support-ui h1 { font-family: var(--font-display, inherit); font-size: clamp(24px, 3vw, 36px); line-height: 1.2; margin: 0 0 12px; }
+.support-heading p { color: #a0b0c5; margin: 0; font-size: 14px; line-height: 1.6; }
+.support-ui h2 { font-family: var(--font-display, inherit); font-size: 21px; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+.support-ui .support-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid #2b405b; border-radius: 9px; padding: 11px 15px; min-height: 44px; color: #e9edf7; background: #101e32; cursor: pointer; font-size: 13px; font-weight: 600; white-space: normal; }
+.support-ui .support-primary { background: #35bdf0; color: #071321; border-color: #35bdf0; }
+.support-ui button:not(:disabled):hover, .support-ui a:hover { filter: brightness(1.13); }
+.support-ui button:disabled { opacity: .5; cursor: default; }
+.support-ui :is(button, a, input, select, textarea):focus-visible { outline: 2px solid #72d6fc; outline-offset: 3px; }
+.support-connection { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #91a2ba; font-size: 12px; margin-bottom: 18px; }
+.support-connection > span:first-child { width: 7px; height: 7px; border-radius: 50%; background: #a78d55; }
+.support-connection > .support-online { background: #55c5a6 !important; }
+.support-connection button, .support-pagination button, .support-email-status button { color: #72d6fc; border: 0; background: transparent; padding: 4px; cursor: pointer; font: inherit; }
+.support-connection button { margin-left: auto; }
+.support-workspace { display: grid; grid-template-columns: minmax(240px, 30%) minmax(0, 1fr); min-height: 540px; border: 1px solid #23334a; border-radius: 14px; overflow: hidden; background: #0a1323; }
+.support-inbox { border-right: 1px solid #23334a; background: #0c1728; min-width: 0; }
+.support-inbox-top { padding: 22px 18px 18px; border-bottom: 1px solid #23334a; }
+.support-ui .support-inbox-top h2 { font-family: inherit; font-size: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.support-inbox-top h2 span { color: #91a2ba; font-size: 13px; font-weight: 400; }
+.support-ui :is(input, select, textarea) { width: 100%; max-width: 100%; min-width: 0; border: 1px solid #2c405b; background: #08111f; color: #e9edf7; border-radius: 9px; padding: 12px; font: inherit; font-size: 14px; line-height: 1.5; }
+.support-ui select { padding-right: 32px; }
+.support-ui textarea { resize: vertical; min-height: 110px; }
+.support-ui input::placeholder, .support-ui textarea::placeholder { color: #788ca7; }
+.support-ticket-list { list-style: none; padding: 0; margin: 0; }
+.support-ticket-list a { display: block; color: inherit; text-decoration: none; padding: 20px 18px; border-bottom: 1px solid #1e2d42; border-left: 3px solid transparent; }
+.support-ticket-list a[aria-current=page] { background: #12263d; border-left-color: #35bdf0; }
+.support-ticket-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; color: #94a5bc; font-size: 11px; line-height: 1.6; margin: 0 0 9px; }
+.support-ui .support-ticket-list h3 { font-family: inherit; font-size: 14px; line-height: 1.5; margin: 7px 0 12px; overflow-wrap: anywhere; }
+.support-unread { display: inline-block; vertical-align: middle; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: #50ccf8; }
+.support-author-preview { overflow-wrap: anywhere; font-size: 12px; color: #91a2ba; margin: 0 0 12px; }
+.support-badge { display: inline-block; border-radius: 5px; padding: 4px 8px; font-size: 11px; line-height: 1.3; color: #84d9fb; background: #163149; }
+.support-waiting_user { color: #81e1bd; background: #12392e; }
+.support-closed { color: #91a2ba; background: #172235; }
+.support-conversation { min-width: 0; }
+.support-back { display: none; }
+.support-thread-heading { padding: 25px; border-bottom: 1px solid #23334a; display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+.support-thread-heading > div { min-width: 0; flex: 1 1 250px; }
+.support-thread-heading > button { align-self: flex-start; }
+.support-thread-status { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
+.support-thread-status time, .support-contact { font-size: 12px; color: #91a2ba; overflow-wrap: anywhere; }
+.support-contact { margin-top: 10px; }
+.support-messages { padding: 24px; display: flex; flex-direction: column; gap: 22px; max-height: 65vh; min-height: 180px; overflow-y: auto; overscroll-behavior: contain; }
+.support-message { border-left: 2px solid #35445e; padding-left: 17px; }
+.support-message.support-answer { border-left-color: #35bdf0; }
+.support-message header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.support-message time { font-size: 11px; color: #91a2ba; }
+.support-message p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.75; color: #d3ddeb; margin: 10px 0 0; }
+.support-email-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #8ca0ba; font-size: 11px; margin-top: 9px; }
+.support-ui .support-load-older { border: 1px solid #2b405b; background: transparent; color: #72d6fc; align-self: center; border-radius: 7px; padding: 9px 14px; font-size: 12px; cursor: pointer; }
+.support-reply, .support-create { padding: 24px; border-top: 1px solid #23334a; }
+.support-ui .support-reply > label, .support-ui .support-create > label { display: flex; flex-direction: column; gap: 9px; color: #d3ddeb; font-size: 13px; margin-bottom: 14px; }
+.support-create { border-top: 0; }
+.support-create > p { font-size: 14px; line-height: 1.6; color: #94a5bc; margin: 12px 0 24px; }
+.support-form-actions { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 14px; }
+.support-ui .support-hint { font-size: 11px; line-height: 1.6; color: #8ca0ba; }
+.support-conversation > .support-closed { margin: 0; padding: 20px 24px; font-size: 13px; line-height: 1.6; border-top: 1px solid #23334a; }
+.support-empty, .support-welcome { padding: 40px 22px; text-align: center; color: #91a2ba; font-size: 13px; line-height: 1.6; }
+.support-empty svg, .support-welcome svg { margin: 0 auto 18px; color: #5da9cf; }
+.support-empty h3 { color: #d3ddeb; margin-bottom: 10px; font-size: 14px; }
+.support-welcome { min-height: 500px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.support-welcome h2 { color: #e9edf7; }
+.support-welcome p { max-width: 310px; margin: 14px 0 24px; }
+.support-pagination { display: flex; justify-content: space-between; align-items: center; padding: 15px; font-size: 12px; }
+.support-error { margin: 20px; padding: 14px; border: 1px solid #823d4d; background: #2b1522; color: #ffc0c8; font-size: 13px; overflow-wrap: anywhere; }
+.support-error button { display: block; color: #ffc0c8; background: none; border: 0; text-decoration: underline; cursor: pointer; margin-top: 8px; }
+.support-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (max-width: 900px) {
+  .support-workspace { display: block; min-height: 380px; }
+  .support-inbox { border-right: 0; }
+  .support-selected .support-inbox { display: none; }
+  .support-workspace:not(.support-selected) .support-conversation { display: none; }
+  .support-back { display: inline-flex; align-items: center; gap: 8px; margin: 20px 20px 0; color: #72d6fc; font-size: 13px; text-decoration: none; }
+  .support-heading { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .support-messages { max-height: none; }
+}
+@media (max-width: 420px) {
+  .support-thread-heading, .support-create, .support-reply, .support-messages { padding: 18px 14px; }
+  .support-heading > button { width: 100%; }
+  .support-ui h2 { font-size: 18px; }
+}

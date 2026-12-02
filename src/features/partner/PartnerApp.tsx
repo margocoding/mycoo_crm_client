@@ -21,6 +21,7 @@ const AdminPayouts = lazy(() => import('./AdminPayouts'));
 const AdminPartners = lazy(() => import('./AdminPartners'));
 const AdminLedger = lazy(() => import('./AdminLedger'));
 const AdminSettings = lazy(() => import('./AdminSettings'));
+const SupportDesk = lazy(() => import('../support/SupportDesk'));
 
 function AdminGuard() {
   const authenticated = usePartnerStore(state => state.adminAuthenticated);
@@ -55,7 +56,7 @@ export default function PartnerApp() {
     return () => { window.clearInterval(timer); window.removeEventListener('mycoo:session-expired', expirePartner); window.removeEventListener('mycoo:partner-admin-expired', expireAdmin); window.removeEventListener('storage', changedSession); window.removeEventListener('focus', refresh); };
   }, [scope]);
   useEffect(() => {
-    document.title = pathname.startsWith('/admin') ? 'Администрирование · Партнёры MyCOO' : 'Партнёрская программа · MyCOO';
+    document.title = pathname.startsWith('/admin') ? 'Администрирование · MyCOO' : 'Партнёрская программа · MyCOO';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
     return () => { document.title = 'MyCOO'; };
@@ -82,6 +83,7 @@ export default function PartnerApp() {
       <Route path="partners" element={<AdminPartners />} />
       <Route path="ledger" element={<AdminLedger />} />
       <Route path="settings" element={<AdminSettings />} />
+      <Route path="support/:ticketId?" element={<SupportDesk admin />} />
     </Route>
     <Route path="*" element={<EmptyState title="Страница не найдена"><Link to="/partner" className="p-button primary">К партнёрской программе</Link></EmptyState>} />
   </Routes></Suspense></div>;

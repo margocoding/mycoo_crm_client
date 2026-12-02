@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LuArrowUpRight, LuBell, LuChartNoAxesCombined, LuCreditCard, LuListChecks, LuLogOut, LuMenu, LuSettings2, LuUsers, LuWallet, LuX } from 'react-icons/lu';
 import { Logo } from '@/components/icons';
+import { LifeBuoy } from 'lucide-react';
 import { usePartnerStore } from './partner.store';
 
 export function PartnerBrand() { return <Link to="/partner" className="p-brand" aria-label="MyCOO — партнёрская программа"><Logo />MYCOO</Link>; }
@@ -13,8 +14,10 @@ const partnerNav = [
   { to: '/partner/account/payouts', label: 'Выплаты', icon: LuWallet },
   { to: '/partner/account/notifications', label: 'Уведомления', icon: LuBell },
   { to: '/partner/account/details', label: 'Реквизиты', icon: LuCreditCard },
+  { to: '/support', label: 'Поддержка', icon: LifeBuoy },
 ];
 const adminNav = [
+  { to: '/admin/support', label: 'Поддержка', icon: LifeBuoy },
   { to: '/admin', label: 'Заявки на выплату', icon: LuWallet },
   { to: '/admin/partners', label: 'Партнёры', icon: LuUsers },
   { to: '/admin/ledger', label: 'Начисления', icon: LuListChecks },
@@ -39,12 +42,12 @@ export default function PartnerLayout({ admin = false }: { admin?: boolean }) {
   return <div className="p-shell">
     <header className="p-topbar">
       <button ref={menuButton} className="p-button small p-mobile-menu" type="button" aria-controls="partner-navigation" aria-expanded={menuOpen} onClick={() => menuOpen ? closeMenu() : setMenuPath(location.pathname)}>{menuOpen ? <LuX aria-hidden="true" /> : <LuMenu aria-hidden="true" />}Меню</button>
-      <span className="p-topbar-title">Партнёрская программа <span aria-hidden="true"> / </span> {admin ? 'Администрирование' : 'Личный кабинет'}</span>
+      <span className="p-topbar-title">{admin ? 'MyCOO' : 'Партнёрская программа'} <span aria-hidden="true"> / </span> {admin ? 'Администрирование' : 'Личный кабинет'}</span>
       {admin ? <span className="p-kicker">{store.adminLogin}</span> : <span className="p-profile">{store.partners.find(partner => partner.id === store.currentPartnerId)?.name}</span>}
     </header>
     <aside ref={navigation} id="partner-navigation" className={`p-sidebar ${menuOpen ? 'is-open' : ''}`} onKeyDown={event => { if (event.key === 'Escape' && menuOpen) { event.preventDefault(); closeMenu(); } }} onClick={event => { if ((event.target as HTMLElement).closest('a') && menuOpen) closeMenu(); }}>
       <PartnerBrand />
-      <nav aria-label={admin ? 'Администрирование программы' : 'Кабинет партнёра'}>{menu.map(item => <NavLink end to={item.to} key={item.to}><item.icon aria-hidden="true" />{item.label}{item.to.endsWith('/notifications') && (store.notificationUnreadCount ?? 0) > 0 && <span className="p-status info" aria-label={`Непрочитанных: ${store.notificationUnreadCount}`}>{(store.notificationUnreadCount ?? 0) > 99 ? '99+' : store.notificationUnreadCount}</span>}</NavLink>)}</nav>
+      <nav aria-label={admin ? 'Администрирование' : 'Кабинет партнёра'}>{menu.map(item => <NavLink end={item.to !== '/admin/support'} to={item.to} key={item.to}><item.icon aria-hidden="true" />{item.label}{item.to.endsWith('/notifications') && (store.notificationUnreadCount ?? 0) > 0 && <span className="p-status info" aria-label={`Непрочитанных: ${store.notificationUnreadCount}`}>{(store.notificationUnreadCount ?? 0) > 99 ? '99+' : store.notificationUnreadCount}</span>}</NavLink>)}</nav>
       <div className="p-sidebar-bottom">
         <Link to="/partner">О программе <LuArrowUpRight style={{ display: 'inline' }} aria-hidden="true" /></Link>
         <Link to={admin ? '/partner/account' : '/admin'}>{admin ? 'Кабинет партнёра' : 'Администратор'}</Link>

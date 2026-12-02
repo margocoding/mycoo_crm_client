@@ -172,6 +172,7 @@ export function Footer() {
           <div>
             <h4 className="mono-label mb-4 text-fog/70">Контакты</h4>
             <ul className="space-y-2.5 text-[13.5px]">
+              <li><a href="/support" className="text-mist transition-colors hover:text-flux">Написать в поддержку</a></li>
               <li>
                 <a
                   href={`mailto:${SUPPORT_EMAIL}`}

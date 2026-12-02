@@ -24,6 +24,7 @@ import { captureReferral } from './lib/referral';
 
 const PartnerApp = lazy(() => import('./features/partner/PartnerApp'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
 
 export default function App() {
   const { state, closeModal } = useModalRouter();
@@ -65,6 +66,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/subscription" element={<SubscriptionPage />} />
+        <Route path="/support/:ticketId?" element={<Suspense fallback={<p role="status" className="p-6 text-fog">Загружаем поддержку…</p>}><SupportPage /></Suspense>} />
         <Route path="/invite/:token" element={<InvitationPage />} />
         <Route path="/dashboard/notifications" element={
           <ProtectedRoute><DashboardLayout><NotificationsPage /></DashboardLayout></ProtectedRoute>

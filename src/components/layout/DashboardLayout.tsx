@@ -10,6 +10,7 @@ import {
   LuBell,
   LuLogOut,
   LuBuilding2,
+  LuLifeBuoy,
   LuUsers
 } from 'react-icons/lu';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -31,7 +32,8 @@ const navItems = [
   { id: 'notifications', label: 'Уведомления', icon: LuBell, path: '/dashboard/notifications' },
   { id: 'calls', label: 'Встречи', icon: LuCalendar, path: '/dashboard/calls' },
   { id: 'ai', label: 'AI COO', icon: LuBot, path: '/dashboard/ai' },
-  { id: 'team', label: 'Команда', icon: LuUsers, path: '/dashboard/team' }
+  { id: 'team', label: 'Команда', icon: LuUsers, path: '/dashboard/team' },
+  { id: 'support', label: 'Поддержка', icon: LuLifeBuoy, path: '/support' }
 ];
 
 export default function DashboardLayout({ children }: SidebarProps) {
