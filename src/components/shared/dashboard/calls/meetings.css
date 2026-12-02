@@ -538,6 +538,7 @@ body:has(.meeting-room) {
   text-decoration: underline;
 }
 .meeting-room-controls {
+  position: relative;
   flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
@@ -547,6 +548,39 @@ body:has(.meeting-room) {
   border-top: 1px solid var(--color-line);
   background: #0b1220;
 }
+.meeting-reaction-picker {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(340px, calc(100vw - 48px));
+  max-height: calc(100dvh - 100% - 36px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #344561;
+  border-radius: 14px;
+  background: #101b2d;
+  box-shadow: 0 16px 48px #0008;
+}
+.meeting-reaction-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.meeting-reaction-heading h2 { font-size: 14px; font-weight: 600; color: var(--color-snow); }
+.meeting-reaction-heading button { min-width: 32px; min-height: 32px; align-items: center; justify-content: center; }
+.meeting-reaction-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.meeting-reaction-grid button { display: grid; place-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 8px; font-size: 26px; line-height: 1; background: #18263c; }
+.meeting-reaction-grid button:hover { background: #263b58; border-color: #3aaee766; }
+.meeting-reaction-grid button:focus-visible, .meeting-reaction-picker .meeting-icon-button:focus-visible { outline: 2px solid var(--color-flux); outline-offset: 2px; }
+.meeting-reaction-grid button:disabled { opacity: .5; cursor: wait; }
+.meeting-reaction-hint { margin-top: 12px; color: var(--color-fog); font-size: 11px; line-height: 1.5; }
+.meeting-reaction-error { margin-top: 8px; color: #ffaba7; font-size: 12px; line-height: 1.5; }
+.meeting-tile-reaction { position: absolute; z-index: 2; top: 50%; right: 16px; display: grid; place-items: center; width: 64px; height: 64px; margin-top: -32px; border: 1px solid #ffffff24; border-radius: 18px; font-size: 40px; line-height: 1; background: #0b1528eb; box-shadow: 0 6px 24px #0005; animation: meeting-reaction-in .2s ease-out; pointer-events: none; }
+.meeting-reaction-feed { position: absolute; z-index: 4; right: 16px; bottom: calc(100% + 16px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(320px, calc(100vw - 64px)); pointer-events: none; }
+.meeting-reaction-item { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 12px; border: 1px solid #ffffff26; border-radius: 12px; color: var(--color-snow); background: #122139f5; box-shadow: 0 4px 18px #0004; animation: meeting-reaction-in .2s ease-out; }
+.meeting-reaction-item > span:first-child { font-size: 26px; line-height: 1.2; }
+.meeting-reaction-item > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+@keyframes meeting-reaction-in { from { opacity: 0; transform: translateY(8px) scale(.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 440px) { .meeting-reaction-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .meeting-tile-reaction, .meeting-reaction-item { animation: none; } }
 .meeting-toolbar-button {
   display: flex;
   min-width: 58px;

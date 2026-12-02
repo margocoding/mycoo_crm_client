@@ -46,6 +46,9 @@ import { recordingState } from "./recording-state";
 import { unreadChatCount } from "./call-policy";
 import { rememberMediaState } from "./media-state";
 import type { MediaChoices } from "./LiveMeetingLobby";
+import { ReactionBadge, ReactionFeed, ReactionPicker } from "./MeetingReactions";
+import { useMeetingReactions } from "./useMeetingReactions";
+import type { MeetingReaction } from "./meeting-reactions";
 
 type Confirmation =
   { kind: "leave" | "record" } | { kind: "remove"; personId: string };
@@ -67,6 +70,7 @@ export default function LiveMeetingRoom({
   onMediaChange: (update: Partial<MediaChoices>) => void;
 }) {
   const liveRoom = useRoomContext();
+  const { reactions, sendReaction } = useMeetingReactions(liveRoom);
   const {
     localParticipant,
     isMicrophoneEnabled,
@@ -429,6 +433,7 @@ export default function LiveMeetingRoom({
                       }
                       role={person?.role || "participant"}
                       hand={person?.raisedHand || false}
+                      reaction={reactions.find(item => item.identity === track.participant.identity)}
                       pinned={!!pinned}
                       onPin={() =>
                         setSpotlight(pinned ? null : track.participant.identity)
@@ -685,6 +690,7 @@ export default function LiveMeetingRoom({
           )}
         </div>
         <footer className="meeting-room-controls">
+          <ReactionFeed reactions={reactions} />
           <div className="flex flex-wrap justify-center gap-2">
             <Control
               caption="Слушать"
@@ -762,6 +768,7 @@ export default function LiveMeetingRoom({
             >
               <LuHand />
             </Control>
+            <ReactionPicker disabled={!connected || localParticipant.permissions?.canPublishData === false} onReact={sendReaction} />
             {meeting.canRecord && (
               <Control
                 caption="Запись"
@@ -970,6 +977,7 @@ function ParticipantTile({
   name,
   role,
   hand,
+  reaction,
   pinned,
   onPin,
 }: {
@@ -977,6 +985,7 @@ function ParticipantTile({
   name: string;
   role: MeetingRole;
   hand: boolean;
+  reaction?: MeetingReaction;
   pinned: boolean;
   onPin: () => void;
 }) {
@@ -1002,6 +1011,7 @@ function ParticipantTile({
         <LuMaximize />
       </button>
       {!camera && <Avatar name={name} large />}
+      <ReactionBadge reaction={reaction} />
       <div className="meeting-tile-caption absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="break-words text-sm font-semibold text-snow">
