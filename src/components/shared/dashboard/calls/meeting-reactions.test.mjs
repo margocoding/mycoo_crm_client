@@ -43,6 +43,65 @@ test('ignores chat, malformed packets, unsupported emoji and unknown senders', t
   f.receive(packet(), { identity: 'outsider', name: 'Незнакомый' });
   assert.equal(f.items().length, 0);
 });
+
+test('recovers a reaction that arrived before LiveKit identified its sender', t => {
+  const f = fixture(t);
+  const payload = packet('👏', 'early');
+  f.room.remoteParticipants.delete(f.guest.identity);
+  f.room.emit(RoomEvent.DataReceived, payload, undefined, 0, REACTION_TOPIC);
+  assert.deepEqual(f.items(), []);
+  f.room.remoteParticipants.set(f.guest.identity, f.guest);
+  f.room.emit(RoomEvent.ParticipantConnected, f.guest);
+  const [request, options] = f.publish.mock.calls[0].arguments;
+  assert.deepEqual(request, new Uint8Array());
+  assert.deepEqual(options, { reliable: true, topic: REACTION_TOPIC + '.ready', destinationIdentities: [f.guest.identity] });
+  f.receive(payload);
+  f.receive(payload);
+  assert.deepEqual(f.items(), [{ id: 'early', emoji: '👏', identity: f.guest.identity, name: f.guest.name }]);
+});
+
+test('resends only the current reaction once to each original recipient that requests it', async t => {
+  const f = fixture(t);
+  const ready = sender => f.receive(new Uint8Array(), sender, REACTION_TOPIC + '.ready');
+  await f.connection.send('👍');
+  t.mock.timers.tick(1000);
+  await f.connection.send('🎯');
+  const sent = f.publish.mock.calls[1].arguments[0];
+  const late = { identity: 'late', isLocal: false };
+  f.room.remoteParticipants.set(late.identity, late);
+  ready(late);
+  f.room.emit(RoomEvent.DataReceived, new Uint8Array(), undefined, 0, REACTION_TOPIC + '.ready');
+  f.receive(new Uint8Array([1]), f.guest, REACTION_TOPIC + '.ready');
+  assert.equal(f.publish.mock.callCount(), 2);
+  ready(f.guest);
+  ready(f.guest);
+  assert.equal(f.publish.mock.callCount(), 3);
+  assert.deepEqual(f.publish.mock.calls[2].arguments, [sent, {
+    reliable: true, topic: REACTION_TOPIC, destinationIdentities: [f.guest.identity],
+  }]);
+});
+
+test('expires recovery requests and clears pending recovery on disconnect', async t => {
+  const f = fixture(t);
+  const miss = () => f.room.emit(RoomEvent.DataReceived, packet(), undefined, 0, REACTION_TOPIC);
+  const request = () => f.receive(new Uint8Array(), f.guest, REACTION_TOPIC + '.ready');
+  f.room.emit(RoomEvent.ParticipantConnected, f.guest);
+  assert.equal(f.publish.mock.callCount(), 0);
+  await f.connection.send('🔥');
+  miss();
+  t.mock.timers.tick(REACTION_DURATION);
+  f.room.emit(RoomEvent.ParticipantConnected, f.guest);
+  request();
+  assert.equal(f.publish.mock.callCount(), 1);
+  await f.connection.send('🎯');
+  miss();
+  f.room.state = ConnectionState.Reconnecting;
+  f.room.emit(RoomEvent.ConnectionStateChanged, f.room.state);
+  f.room.state = ConnectionState.Connected;
+  f.room.emit(RoomEvent.ParticipantConnected, f.guest);
+  request();
+  assert.equal(f.publish.mock.callCount(), 2);
+});
 test('duplicates do not extend the reaction; a new reaction replaces it for another five seconds', t => {
   const f = fixture(t);
   f.receive(packet());
@@ -111,4 +170,5 @@ test('leaving and unmounting remove reactions, timers and event listeners', t =>
   t.mock.timers.tick(REACTION_DURATION);
   assert.equal(f.items().length, 0);
   assert.equal(f.room.listenerCount(RoomEvent.DataReceived), 0);
+  assert.equal(f.room.listenerCount(RoomEvent.ParticipantConnected), 0);
 });
