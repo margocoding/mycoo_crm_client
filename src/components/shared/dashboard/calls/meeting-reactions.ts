@@ -28,22 +28,20 @@ function decode(payload: Uint8Array): { id: string; emoji: MeetingEmoji } | null
 export function connectMeetingReactions(room: Room, onChange: (items: MeetingReaction[]) => void) {
   const active = new Map<string, MeetingReaction>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
-  const lastReceived = new Map<string, number>();
   const seen = new Set<string>();
   let sending = false, disposed = false, nextSend = 0, connectionEpoch = 0;
   const emit = () => onChange([...active.values()]);
   const remove = (participant: Participant) => {
     clearTimeout(timers.get(participant.identity)); timers.delete(participant.identity);
-    lastReceived.delete(participant.identity);
     if (active.delete(participant.identity)) emit();
   };
   const show = (data: { id: string; emoji: MeetingEmoji }, participant: Participant) => {
     if (disposed || room.state !== ConnectionState.Connected) return;
-    const key = participant.identity + ':' + data.id, now = Date.now();
-    if (seen.has(key) || now - (lastReceived.get(participant.identity) ?? -Infinity) < COOLDOWN) return;
+    const key = participant.identity + ':' + data.id;
+    // Задержка сети может сблизить разные реакции; отсекаем только дубликаты.
+    if (seen.has(key)) return;
     seen.add(key);
     if (seen.size > 256) seen.delete(seen.values().next().value!);
-    lastReceived.set(participant.identity, now);
     clearTimeout(timers.get(participant.identity));
     active.delete(participant.identity);
     active.set(participant.identity, { ...data, identity: participant.identity, name: participant.name || 'Участник' });
@@ -61,7 +59,7 @@ export function connectMeetingReactions(room: Room, onChange: (items: MeetingRea
   const reset = () => {
     connectionEpoch += 1;
     for (const timer of timers.values()) clearTimeout(timer);
-    timers.clear(); active.clear(); lastReceived.clear(); seen.clear(); emit();
+    timers.clear(); active.clear(); seen.clear(); emit();
   };
   const connectionChanged = (state: ConnectionState) => { if (state !== ConnectionState.Connected) reset(); };
   room.on(RoomEvent.DataReceived, receive);

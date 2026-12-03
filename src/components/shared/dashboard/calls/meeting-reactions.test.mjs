@@ -56,6 +56,28 @@ test('duplicates do not extend the reaction; a new reaction replaces it for anot
   t.mock.timers.tick(1);
   assert.equal(f.items().length, 0);
 });
+
+test('keeps the latest reaction when network delay brings distinct packets close together', t => {
+  const f = fixture(t);
+  f.receive(packet('👍', 'delayed-first'));
+  t.mock.timers.tick(100);
+  f.receive(packet('👏', 'latest'));
+  assert.equal(f.items()[0].emoji, '👏');
+  f.receive(packet('👍', 'delayed-first'));
+  assert.equal(f.items()[0].emoji, '👏');
+});
+
+test('a slow first publication does not hide the next allowed local reaction', async t => {
+  const f = fixture(t);
+  let finish;
+  f.publish.mock.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const first = f.connection.send('👍');
+  t.mock.timers.tick(800);
+  finish(); await first;
+  t.mock.timers.tick(200);
+  await f.connection.send('👏');
+  assert.equal(f.items()[0].emoji, '👏');
+});
 test('limits repeated sends and allows retry after a publish failure', async t => {
   const f = fixture(t);
   f.publish.mock.mockImplementationOnce(async () => { throw new Error('offline'); });
