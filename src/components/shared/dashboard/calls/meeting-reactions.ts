@@ -16,6 +16,11 @@ export const REACTION_DURATION = 5000;
 const COOLDOWN = 1000;
 const allowed = new Set<string>(MEETING_REACTIONS.map(([emoji]) => emoji));
 
+function canDisplayReactions(state: ConnectionState) {
+  // При восстановлении сигнализации WebRTC всё ещё может доставлять реакции.
+  return state === ConnectionState.Connected || state === ConnectionState.SignalReconnecting;
+}
+
 function decode(payload: Uint8Array): { id: string; emoji: MeetingEmoji } | null {
   if (payload.byteLength > 256) return null;
   try {
@@ -39,7 +44,7 @@ export function connectMeetingReactions(room: Room, onChange: (items: MeetingRea
     if (active.delete(participant.identity)) emit();
   };
   const show = (data: { id: string; emoji: MeetingEmoji }, participant: Participant) => {
-    if (disposed || room.state !== ConnectionState.Connected) return;
+    if (disposed || !canDisplayReactions(room.state)) return;
     const key = participant.identity + ':' + data.id;
     // Задержка сети может сблизить разные реакции; отсекаем только дубликаты.
     if (seen.has(key)) return;
@@ -83,7 +88,7 @@ export function connectMeetingReactions(room: Room, onChange: (items: MeetingRea
     for (const timer of timers.values()) clearTimeout(timer);
     timers.clear(); active.clear(); seen.clear(); emit();
   };
-  const connectionChanged = (state: ConnectionState) => { if (state !== ConnectionState.Connected) reset(); };
+  const connectionChanged = (state: ConnectionState) => { if (!canDisplayReactions(state)) reset(); };
   room.on(RoomEvent.DataReceived, receive);
   room.on(RoomEvent.ParticipantConnected, participantConnected);
   room.on(RoomEvent.ParticipantDisconnected, remove);

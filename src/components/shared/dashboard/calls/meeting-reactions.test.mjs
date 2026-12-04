@@ -148,6 +148,25 @@ test('limits repeated sends and allows retry after a publish failure', async t =
   await f.connection.send('👏');
   assert.equal(f.items()[0].emoji, '👏');
 });
+test('shows received reactions during signal recovery and keeps their expiry after it', async t => {
+  const f = fixture(t);
+  f.receive(packet('👍', 'before'));
+  f.room.state = ConnectionState.SignalReconnecting;
+  f.room.emit(RoomEvent.ConnectionStateChanged, f.room.state);
+  assert.equal(f.items()[0]?.emoji, '👍');
+  await assert.rejects(f.connection.send('👍'), /подключения/);
+
+  const during = packet('🎯', 'during');
+  f.receive(during);
+  assert.equal(f.items()[0]?.emoji, '🎯');
+  t.mock.timers.tick(REACTION_DURATION - 1);
+  f.room.state = ConnectionState.Connected;
+  f.room.emit(RoomEvent.ConnectionStateChanged, f.room.state);
+  f.receive(during);
+  t.mock.timers.tick(1);
+  assert.deepEqual(f.items(), []);
+});
+
 test('disconnect clears reactions and an old send cannot reappear after reconnect', async t => {
   const f = fixture(t);
   f.receive(packet());
