@@ -1,45 +1,40 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Component, Suspense, useEffect, type ReactNode } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
-import DashboardLayout from "./components/layout/DashboardLayout";
-import DashboardPage from "./pages/DashboardPage";
 import LandingPage from "./pages/LandingPage";
-import TasksPage from "./pages/TasksPage";
-import AIChatPage from "./components/shared/dashboard/ai/AIChatPage";
-import CallsPage from "./pages/CallsPage";
-import { AuthOverlay } from "./components/shared/auth/register/AuthOverlay";
-import { OnboardingOverlay } from "./components/shared/auth/register/Onboarding/Onboarding";
-import { DiagnosticsOverlay } from "./components/shared/auth/register/Diagnostics";
 import SessionBootstrap from "./components/layout/SessionBootstrap";
-import ProtectedRoute from "./components/layout/ProtectedRoute";
-import SubscriptionModal from "./components/ui/SubscriptionModal";
-import TeamPage from "./pages/TeamPage";
-import InvitationPage from "./pages/InvitationPage";
-import GuestMeetingPage from "./pages/GuestMeetingPage";
-import SharedMeetingRecordingPage from './pages/SharedMeetingRecordingPage';
-import OAuthCallbackPage from './pages/OAuthCallbackPage';
-import NotificationsPage from './pages/NotificationsPage';
-import SubscriptionPage from './pages/SubscriptionPage';
 import { useModalRouter } from "./hooks/useModalRouter";
 import { captureReferral } from './lib/referral';
+import {
+  AIChatPage, AuthOverlay, CallsPage, DashboardLayout, DashboardPage, DiagnosticsOverlay, GuestMeetingPage,
+  InvitationPage, LegalPage, NotificationsPage, OAuthCallbackPage, OnboardingOverlay, PartnerApp, ProtectedRoute,
+  SharedMeetingRecordingPage, SubscriptionModal, SubscriptionPage, SupportPage, TasksPage, TeamPage,
+} from "./routes";
 
-const PartnerApp = lazy(() => import('./features/partner/PartnerApp'));
-const LegalPage = lazy(() => import('./pages/LegalPage'));
-const SupportPage = lazy(() => import('./pages/SupportPage'));
+/** Фон на время загрузки чанка страницы — совпадает с фоном приложения. */
+const pageFallback = <div className="min-h-screen bg-void" />;
+const Page = ({ children }: { children: ReactNode }) => <Suspense fallback={pageFallback}>{children}</Suspense>;
+/** Модальное окно не смогло загрузиться — страница продолжает работать без него. */
+class OverlayBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+const Overlay = ({ children }: { children: ReactNode }) => <OverlayBoundary><Suspense fallback={null}>{children}</Suspense></OverlayBoundary>;
 
 export default function App() {
   const { state, closeModal } = useModalRouter();
   const location = useLocation();
   useEffect(() => { captureReferral(location.search); }, [location.search]);
   if (location.pathname.startsWith('/legal/')) return <Suspense fallback={<p role="status" className="p-6 text-fog">Загружаем документ…</p>}><LegalPage /></Suspense>;
-  if (location.pathname === '/auth/oauth/callback') return <OAuthCallbackPage />;
+  if (location.pathname === '/auth/oauth/callback') return <Page><OAuthCallbackPage /></Page>;
   if (location.pathname.startsWith('/meetings/recordings/')) {
-    return <Routes><Route path="/meetings/recordings/:token" element={<SharedMeetingRecordingPage />} /></Routes>;
+    return <Page><Routes><Route path="/meetings/recordings/:token" element={<SharedMeetingRecordingPage />} /></Routes></Page>;
   }
   if (location.pathname === '/partner' || location.pathname.startsWith('/partner/') || location.pathname === '/admin' || location.pathname.startsWith('/admin/')) {
     return <Suspense fallback={<div className="min-h-screen bg-void p-8 text-fog" role="status">Загружаем страницу…</div>}><PartnerApp /></Suspense>;
   }
   if (location.pathname.startsWith("/meetings/join/")) {
-    return <Routes><Route path="/meetings/join/:token" element={<GuestMeetingPage />} /></Routes>;
+    return <Page><Routes><Route path="/meetings/join/:token" element={<GuestMeetingPage />} /></Routes></Page>;
   }
   if (import.meta.env.DEV && location.pathname === "/preview/meetings") {
     return (
@@ -51,7 +46,7 @@ export default function App() {
             </span>
             <span className="text-xs text-fog">Локальный просмотр</span>
           </div>
-          <CallsPage preview />
+          <Page><CallsPage preview /></Page>
         </div>
       </main>
     );
@@ -59,11 +54,11 @@ export default function App() {
   return (
     <div>
       <SessionBootstrap />
-      <SubscriptionModal isOpen={state.modal === "subscription"} onClose={closeModal} />
-      <AuthOverlay />
-      <OnboardingOverlay />
-      <DiagnosticsOverlay />
-      <Routes>
+      <Overlay><SubscriptionModal isOpen={state.modal === "subscription"} onClose={closeModal} /></Overlay>
+      <Overlay><AuthOverlay /></Overlay>
+      <Overlay><OnboardingOverlay /></Overlay>
+      <Overlay><DiagnosticsOverlay /></Overlay>
+      <Page><Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/subscription" element={<SubscriptionPage />} />
         <Route path="/support/:ticketId?" element={<Suspense fallback={<p role="status" className="p-6 text-fog">Загружаем поддержку…</p>}><SupportPage /></Suspense>} />
@@ -114,7 +109,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-      </Routes>
+      </Routes></Page>
     </div>
   );
 }

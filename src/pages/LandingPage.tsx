@@ -9,8 +9,10 @@ import { Cases, Testimonials } from "../components/shared/landing/Proof";
 import { Pricing, Faq } from "../components/shared/landing/PricingFaq";
 import { Launch, Footer } from "../components/shared/landing/Finale";
 import { Starfield } from "../components/ui/Ambient";
+import { useDocumentTitle } from "@/seo/meta";
 
 export default function LandingPage() {
+  useDocumentTitle("/");
   return (
     <div className="relative min-h-screen bg-void font-body text-mist">
       <Starfield />

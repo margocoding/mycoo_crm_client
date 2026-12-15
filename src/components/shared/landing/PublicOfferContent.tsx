@@ -1,7 +1,6 @@
-export const PHONE_HREF = "tel:+79152235552";
-export const PHONE_LABEL = "+7 (915) 223-55-52";
-export const SUPPORT_EMAIL = "hello@mycoo.io";
-export const SITE_URL = "https://mycoo.io";
+import { PHONE_HREF, PHONE_LABEL, SITE_URL, SUPPORT_EMAIL } from "@/lib/constants/contacts";
+
+export { PHONE_HREF, PHONE_LABEL, SITE_URL, SUPPORT_EMAIL };
 
 export function PublicOfferContent() {
   return (

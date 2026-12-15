@@ -1,11 +1,13 @@
-import { MouseEvent, useState } from "react";
+import { MouseEvent, Suspense, useState } from "react";
 import { Reveal, Decode } from "../../../lib/motion";
 import { OrbitRings, StatusChip, StatusDot } from "../../ui/Ambient";
 import { FiArrowRight } from "react-icons/fi";
 import Button from "../../ui/Button";
 import { useLaunch } from "@/store/launch.store";
-import { PHONE_HREF, PHONE_LABEL, PublicOfferContent, SUPPORT_EMAIL } from "./PublicOfferContent";
+import { PHONE_HREF, PHONE_LABEL, SUPPORT_EMAIL } from "@/lib/constants/contacts";
+import { PublicOfferContent } from "@/routes";
 import { Modal } from "@/components/ui/Modal";
+import { Logo } from "../../icons";
 
 export function Launch() {
   const { launch } = useLaunch();
@@ -123,6 +125,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <a href="#top" className="flex items-center gap-3">
+              <Logo className="h-6 w-7" />
               <span className="font-display text-[16px] font-bold tracking-[0.22em] text-snow">MYCOO</span>
             </a>
             <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-fog">
@@ -282,7 +285,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-line/50 pt-7 md:flex-row">
-          <p className="font-mono text-[11px] text-fog/60">
+          <p className="font-mono text-[11px] text-fog/60" suppressHydrationWarning>
             © {new Date().getFullYear()} MyCOO · Цифровой операционный директор
           </p>
           <p className="mono-label text-fog/40">
@@ -300,7 +303,7 @@ export function Footer() {
         subtitle="MyCOO · ИП Подкладышева С. В."
       >
         <div className="max-h-[70vh] overflow-y-auto pr-1">
-          <PublicOfferContent />
+          <Suspense fallback={null}><PublicOfferContent /></Suspense>
         </div>
       </Modal>
     </footer>

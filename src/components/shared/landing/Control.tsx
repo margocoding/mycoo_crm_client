@@ -77,7 +77,7 @@ export default function Control() {
               </div>
               <div className="flex items-center gap-3">
                 <StatusChip tone="ok">all systems go</StatusChip>
-                <span className="font-mono text-[11px] text-fog">{fmtTime(now)} · UTC+3</span>
+                <span className="font-mono text-[11px] text-fog" suppressHydrationWarning>{fmtTime(now)} · UTC+3</span>
               </div>
             </div>
 

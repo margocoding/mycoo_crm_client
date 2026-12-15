@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { PublicOfferContent, SUPPORT_EMAIL } from '@/components/shared/landing/PublicOfferContent';
+import { useDocumentTitle } from '@/seo/meta';
 
 const titles: Record<string, string> = {
   offer: 'Публичная оферта', privacy: 'Политика конфиденциальности',
@@ -13,6 +14,7 @@ export default function LegalPage() {
   const { pathname } = useLocation();
   const document = pathname.split('/')[2];
   const title = titles[document];
+  useDocumentTitle(`/legal/${document}`);
   return <main className="min-h-dvh bg-void px-5 py-8 text-mist sm:py-12">
     <div className="mx-auto max-w-3xl">
       <Link to="/" className="text-sm text-flux">← На сайт MyCOO</Link>

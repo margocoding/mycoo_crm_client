@@ -162,8 +162,9 @@ export function Decode({
   }, [text, reduced, delay, speed]);
 
   return (
-    <span className={className} aria-label={text}>
-      {out || "\u00A0"}
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{out || "\u00A0"}</span>
     </span>
   );
 }
