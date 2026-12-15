@@ -1,3 +1,6 @@
+import { useId } from "react";
+import { LOGO_GRADIENT, LOGO_PATH, LOGO_VIEWBOX } from "./brand/logo-mark";
+
 type P = { className?: string };
 
 const base = {
@@ -101,23 +104,19 @@ export function IconX({ className = "w-4 h-4" }: P) {
   );
 }
 
-/* Логотип: орбита + ядро + спутник */
+/* Логотип: фирменный знак MyCOO */
 export function Logo({ className = "w-7 h-7" }: P) {
+  const gradient = `mycoo-logo-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="0 0 32 32" className={className} fill="none">
-      <ellipse cx="16" cy="16" rx="13" ry="13" stroke="#38bdf8" strokeWidth="1.6" opacity="0.85" />
-      <ellipse
-        cx="16"
-        cy="16"
-        rx="13"
-        ry="5"
-        stroke="#8b85f8"
-        strokeWidth="1.1"
-        opacity="0.6"
-        transform="rotate(-24 16 16)"
-      />
-      <circle cx="16" cy="16" r="3.6" fill="#eaf1fc" />
-      <circle cx="26.6" cy="9.4" r="2" fill="#38bdf8" />
+    <svg viewBox={LOGO_VIEWBOX} className={className} fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={LOGO_GRADIENT[0]} />
+          <stop offset="0.5" stopColor={LOGO_GRADIENT[1]} />
+          <stop offset="1" stopColor={LOGO_GRADIENT[2]} />
+        </linearGradient>
+      </defs>
+      <path fill={`url(#${gradient})`} fillRule="evenodd" d={LOGO_PATH} />
     </svg>
   );
 }

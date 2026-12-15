@@ -48,7 +48,7 @@ export default function Header() {
         }`}
       >
         <a href="#top" className="group flex items-center gap-3">
-          <Logo className="h-7 w-7 transition-transform duration-500 group-hover:rotate-45" />
+          <Logo className="h-7 w-7 transition-transform duration-500 group-hover:scale-110" />
           <span className="font-display text-[15px] font-bold tracking-[0.22em] text-snow">
             MYCOO
           </span>

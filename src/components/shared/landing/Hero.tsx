@@ -57,7 +57,7 @@ function MissionConsole() {
           <span className="h-2.5 w-2.5 rounded-full bg-ok/70" />
         </div>
         <span className="mono-label text-fog">mission status</span>
-        <span className="font-mono text-[11px] text-fog">SYNC {fmtTime(now)}</span>
+        <span className="font-mono text-[11px] text-fog" suppressHydrationWarning>SYNC {fmtTime(now)}</span>
       </div>
 
       <ul className="space-y-2.5">
