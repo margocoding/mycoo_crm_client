@@ -1,6 +1,19 @@
 import type { LiveMeeting } from "@/types/meetings.types";
 
-export function recordingState(recordings: LiveMeeting["recordings"]) {
+export const noRecordingMedia =
+  "Пока никто не передаёт звук или видео. Включите микрофон, камеру или демонстрацию экрана и начните запись.";
+
+export function hasRecordingMedia(
+  tracks: ReadonlyArray<{ publication?: unknown }>,
+) {
+  // LiveKit can subscribe to a muted track, but not a camera placeholder.
+  return tracks.some(({ publication }) => Boolean(publication));
+}
+
+export function recordingState(
+  recordings: LiveMeeting["recordings"],
+  mediaAvailable = true,
+) {
   const pending = recordings.find((r) =>
     ["starting", "recording", "stopping"].includes(r.status),
   );
@@ -10,7 +23,7 @@ export function recordingState(recordings: LiveMeeting["recordings"]) {
     (latest?.status === "failed" ? "Не удалось обработать запись." : "");
   const capturing = latest?.status === "recording" && !error;
   const labels: Record<string, string> = {
-    starting: "Запись запускается",
+    starting: mediaAvailable ? "Запись запускается" : "Ждём звук или видео",
     recording: "Идёт запись",
     stopping: "Сохраняем запись",
     transcribing: "Запись сохранена · распознаём речь",
@@ -26,8 +39,10 @@ export function recordingState(recordings: LiveMeeting["recordings"]) {
       : labels[latest?.status || ""] || "Запись выключена",
     description: error
       ? "Статус записи не подтверждён. Проверьте сообщение об ошибке."
-      : capturing
-        ? "Аудио записывается для подготовки протокола"
-        : labels[latest?.status || ""] || "Запись выключена",
+      : latest?.status === "starting" && !mediaAvailable
+        ? "Включите микрофон, камеру или демонстрацию экрана."
+        : capturing
+          ? "Идёт запись встречи"
+          : labels[latest?.status || ""] || "Запись выключена",
   };
 }

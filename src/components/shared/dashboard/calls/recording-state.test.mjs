@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { recordingState } from "./recording-state.ts";
+import { hasRecordingMedia, recordingState } from "./recording-state.ts";
 import { ConnectionState, DisconnectReason, ParticipantEvent, Room, RoomEvent, Track } from "livekit-client";
 import { callConnectionError, parseMediaChoices, parseMediaPreference, shouldReconnect, unreadChatCount } from "./call-policy.ts";
 import { rememberMediaState } from "./media-state.ts";
@@ -80,6 +80,20 @@ const row = (status, error = null) => ({
   downloadable: false,
 });
 
+test("ignores empty tiles and accepts a published track even while muted", () => {
+  const muted = { publication: { isMuted: true } };
+  assert.equal(hasRecordingMedia([]), false);
+  assert.equal(hasRecordingMedia([{}, { publication: undefined }]), false);
+  assert.equal(hasRecordingMedia([{}, muted]), true);
+  assert.equal(hasRecordingMedia([{}, muted, { publication: { isMuted: false } }]), true);
+});
+test("explains how to restore a source if it disappears during startup", () => {
+  const state = recordingState([row("starting")], false);
+  assert.match(state.description, /микрофон/);
+  assert.equal(state.capturing, false);
+  assert.equal(state.pending, true);
+  assert.equal(recordingState([row("recording")], false).capturing, true);
+});
 test("does not claim capture before Egress starts, and allows cancelling the request", () => {
   const state = recordingState([row("starting")]);
   assert.equal(state.capturing, false);
