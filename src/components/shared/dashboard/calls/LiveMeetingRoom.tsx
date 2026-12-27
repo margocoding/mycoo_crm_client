@@ -51,7 +51,9 @@ import { useMeetingReactions } from "./useMeetingReactions";
 import type { MeetingReaction } from "./meeting-reactions";
 
 type Confirmation =
-  { kind: "leave" | "record" } | { kind: "remove"; personId: string };
+  | { kind: "leave" | "record" }
+  | { kind: "stop-record"; recordingId?: string }
+  | { kind: "remove"; personId: string };
 type Person = CallMeeting["participants"][number];
 
 export default function LiveMeetingRoom({
@@ -211,6 +213,7 @@ export default function LiveMeetingRoom({
       ? recordingState(meeting.recordings || [])
       : {
           pending: meeting.recordingActive,
+          pendingId: undefined,
           stopping: false,
           capturing: meeting.recordingActive,
           error: "",
@@ -219,6 +222,13 @@ export default function LiveMeetingRoom({
             ? "Аудио записывается для подготовки протокола"
             : "Запись выключена",
         };
+  const canStop = meeting.canRecord && recording.pending && !recording.stopping;
+  useEffect(() => {
+    if (
+      confirm?.kind === "stop-record" &&
+      (!canStop || confirm.recordingId !== recording.pendingId)
+    ) setConfirm(null);
+  }, [confirm, canStop, recording.pendingId]);
   const elapsed = Math.max(
     0,
     Math.floor(
@@ -779,7 +789,7 @@ export default function LiveMeetingRoom({
                 disabled={busy || recording.stopping || !connected}
                 onClick={() =>
                   recording.pending
-                    ? void control("stop-record")
+                    ? setConfirm({ kind: "stop-record", recordingId: recording.pendingId })
                     : setConfirm({ kind: "record" })
                 }
               >
@@ -852,7 +862,9 @@ export default function LiveMeetingRoom({
               ? "Выйти из встречи?"
               : confirm.kind === "record"
                 ? "Начать запись?"
-                : "Удалить участника?"
+                : confirm.kind === "stop-record"
+                  ? "Остановить запись?"
+                  : "Удалить участника?"
           }
           onClose={() => {
             if (!busy) setConfirm(null);
@@ -865,7 +877,9 @@ export default function LiveMeetingRoom({
                 : "Остальные участники смогут продолжить разговор."
               : confirm.kind === "record"
                 ? "Участники увидят индикатор записи. Аудио будет отправлено на распознавание речи и подготовку AI-протокола."
-                : "Участник будет отключён от комнаты и больше не сможет войти в эту встречу."}
+                : confirm.kind === "stop-record"
+                  ? "Встреча продолжится. Чтобы записать оставшуюся часть разговора, нужно будет начать новую запись."
+                  : "Участник будет отключён от комнаты и больше не сможет войти в эту встречу."}
           </p>
           {error && (
             <p className="mt-3 text-sm text-crit" role="alert">
@@ -878,7 +892,7 @@ export default function LiveMeetingRoom({
               className="meeting-button"
               onClick={() => setConfirm(null)}
             >
-              {confirm.kind === "leave" ? "Остаться" : "Отмена"}
+              {confirm.kind === "leave" ? "Остаться" : confirm.kind === "stop-record" ? "Продолжить запись" : "Отмена"}
             </button>
             {confirm.kind === "leave" ? (
               <>
@@ -906,19 +920,20 @@ export default function LiveMeetingRoom({
               </>
             ) : (
               <button
-                disabled={busy}
+                disabled={busy || (confirm.kind === "stop-record" &&
+                  (!connected || !canStop || confirm.recordingId !== recording.pendingId))}
                 className="meeting-button danger"
                 onClick={() =>
                   void run(async () => {
                     await action(
-                      confirm.kind === "record" ? "record" : "remove",
+                      confirm.kind,
                       confirm.kind === "remove" ? confirm.personId : undefined,
                     );
                     setConfirm(null);
                   })
                 }
               >
-                {confirm.kind === "record" ? "Начать запись" : "Удалить"}
+                {confirm.kind === "record" ? "Начать запись" : confirm.kind === "stop-record" ? "Остановить запись" : "Удалить"}
               </button>
             )}
           </div>
