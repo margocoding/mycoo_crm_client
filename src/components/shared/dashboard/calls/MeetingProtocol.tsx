@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LuDownload } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { meetingsApi } from "@/api/meetings.api";
 import { errorMessage } from "@/api/base.api";
@@ -12,6 +13,26 @@ const statuses: Record<string, string> = {
   ready: "Расшифровка готова",
   failed: "Ошибка обработки",
 };
+
+function downloadTranscript(title: string, transcript: string) {
+  const name = title
+    .replace(/[^\p{L}\p{M}\p{N}._-]+/gu, " ")
+    .slice(0, 64)
+    .trim();
+  const file = new Blob([transcript], { type: "text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(file);
+  link.href = url;
+  link.download = name ? `Расшифровка — ${name}.txt` : "Расшифровка.txt";
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 export default function MeetingProtocol({
   workspaceId,
   meeting: m,
@@ -27,17 +48,16 @@ export default function MeetingProtocol({
   const [notes, setNotes] = useState<string | null>(null);
   const [shares, setShares] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
+  const canEditTranscript =
+    m.status === "completed" && m.canReview && !m.publishedAt;
+  const transcript = (canEditTranscript ? text : null) ?? m.transcript ?? "";
+  const hasTranscript = Boolean(transcript.trim());
+
   async function analyze() {
     setBusy(true);
     setError("");
     try {
-      onUpdate(
-        await meetingsApi.transcript(
-          workspaceId,
-          m.id,
-          text ?? m.transcript ?? "",
-        ),
-      );
+      onUpdate(await meetingsApi.transcript(workspaceId, m.id, transcript));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -46,7 +66,19 @@ export default function MeetingProtocol({
   }
   return (
     <section className="meeting-panel p-6">
-      <h2 className="meeting-section-heading">Запись и протокол</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="meeting-section-heading">Запись и протокол</h2>
+        {(canEditTranscript || m.publishedAt) && hasTranscript && (
+          <button
+            type="button"
+            className="meeting-button w-full sm:w-auto"
+            onClick={() => downloadTranscript(m.title, transcript)}
+          >
+            <LuDownload aria-hidden="true" />
+            Скачать расшифровку в TXT
+          </button>
+        )}
+      </div>
       {notice && (
         <p role="status" className="mt-3 text-sm text-flux">
           {notice}
@@ -61,36 +93,39 @@ export default function MeetingProtocol({
         <div className="mt-4 space-y-2">
           {m.recordings.map((r, i) => (
             <div key={r.id} className="rounded border border-line p-3 text-sm">
-              <span>
-                Запись {i + 1} · {statuses[r.status] || r.status}
-              </span>
-              {r.error && <p className="mt-2 text-warn">{r.error}</p>}
-              {r.downloadable && (
-                <button
-                  className="meeting-button mt-2"
-                  onClick={async () => {
-                    const popup = window.open("about:blank", "_blank");
-                    if (popup) popup.opener = null;
-                    try {
-                      const { url } = await meetingsApi.recording(
-                        workspaceId,
-                        m.id,
-                        r.id,
-                      );
-                      if (popup) popup.location.href = url;
-                      else
-                        setError(
-                          "Разрешите открытие новой вкладки для просмотра записи.",
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <span>
+                  Запись {i + 1} · {statuses[r.status] || r.status}
+                </span>
+                {r.downloadable && (
+                  <button
+                    type="button"
+                    className="meeting-button"
+                    onClick={async () => {
+                      const popup = window.open("about:blank", "_blank");
+                      if (popup) popup.opener = null;
+                      try {
+                        const { url } = await meetingsApi.recording(
+                          workspaceId,
+                          m.id,
+                          r.id,
                         );
-                    } catch (e) {
-                      popup?.close();
-                      setError(errorMessage(e));
-                    }
-                  }}
-                >
-                  Открыть запись
-                </button>
-              )}
+                        if (popup) popup.location.href = url;
+                        else
+                          setError(
+                            "Разрешите открытие новой вкладки для просмотра записи.",
+                          );
+                      } catch (e) {
+                        popup?.close();
+                        setError(errorMessage(e));
+                      }
+                    }}
+                  >
+                    Открыть запись
+                  </button>
+                )}
+              </div>
+              {r.error && <p className="mt-2 text-warn">{r.error}</p>}
               {r.downloadable && m.canRecord && (
                 <div className="mt-3 space-y-2">
                   <p className="text-xs text-fog">
@@ -245,14 +280,14 @@ export default function MeetingProtocol({
           </button>
         )}
       </div>
-      {m.status === "completed" && m.canReview && !m.publishedAt && (
+      {canEditTranscript && (
         <div className="mt-6 space-y-3">
           <label className="meeting-field">
             Расшифровка
             <textarea
               rows={6}
               maxLength={250000}
-              value={text ?? m.transcript ?? ""}
+              value={transcript}
               onChange={(e) => setText(e.target.value)}
               placeholder="После обработки записи текст появится здесь. Также можно вставить готовую расшифровку."
             />
@@ -260,7 +295,7 @@ export default function MeetingProtocol({
           <button
             disabled={
               busy ||
-              !(text ?? m.transcript ?? "").trim() ||
+              !hasTranscript ||
               ["queued", "processing"].includes(m.analysisStatus)
             }
             className="meeting-button primary"
