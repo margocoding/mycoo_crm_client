@@ -42,7 +42,11 @@ import {
   type MeetingRole,
 } from "@/types/meetings.types";
 import { Avatar, MeetingDialog } from "./MeetingUI";
-import { recordingState } from "./recording-state";
+import {
+  hasRecordingMedia,
+  noRecordingMedia,
+  recordingState,
+} from "./recording-state";
 import { unreadChatCount } from "./call-policy";
 import { rememberMediaState } from "./media-state";
 import type { MediaChoices } from "./LiveMeetingLobby";
@@ -82,8 +86,11 @@ export default function LiveMeetingRoom({
   const participants = useParticipants();
   const tracks = useTracks([
     { source: Track.Source.Camera, withPlaceholder: true },
+    { source: Track.Source.Microphone, withPlaceholder: false },
     { source: Track.Source.ScreenShare, withPlaceholder: false },
+    { source: Track.Source.ScreenShareAudio, withPlaceholder: false },
   ]);
+  const mediaAvailable = hasRecordingMedia(tracks);
   const connectionState = useConnectionState();
   useEffect(
     () => rememberMediaState(liveRoom, onMediaChange),
@@ -95,6 +102,7 @@ export default function LiveMeetingRoom({
   );
   const [spotlight, setSpotlight] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirmation | null>(null);
+  const missingMedia = confirm?.kind === "record" && !mediaAvailable;
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [error, setError] = useState("");
@@ -210,7 +218,7 @@ export default function LiveMeetingRoom({
   const self = roster.find((p) => p.personId === userId);
   const recording =
     meeting.recordingActive === undefined
-      ? recordingState(meeting.recordings || [])
+      ? recordingState(meeting.recordings || [], mediaAvailable)
       : {
           pending: meeting.recordingActive,
           pendingId: undefined,
@@ -860,7 +868,7 @@ export default function LiveMeetingRoom({
             stopRequested ? "Остановить запись?" : confirm.kind === "leave"
               ? "Выйти из встречи?"
               : confirm.kind === "record"
-                ? "Начать запись?"
+                ? missingMedia ? "Нет звука и видео" : "Начать запись?"
                 : "Удалить участника?"
           }
           onClose={() => {
@@ -875,7 +883,9 @@ export default function LiveMeetingRoom({
                 ? "Можно выйти самому или завершить встречу для всех участников."
                 : "Остальные участники смогут продолжить разговор."
               : confirm.kind === "record"
-                ? "Участники увидят индикатор записи. Аудио будет отправлено на распознавание речи и подготовку AI-протокола."
+                ? missingMedia
+                  ? noRecordingMedia
+                  : "Участники увидят индикатор записи. Аудио будет отправлено на распознавание речи и подготовку AI-протокола."
                 : "Участник будет отключён от комнаты и больше не сможет войти в эту встречу."}
           </p>
           {error && (
@@ -889,7 +899,7 @@ export default function LiveMeetingRoom({
               className="meeting-button"
               onClick={() => setConfirm(null)}
             >
-              {confirm.kind === "leave" ? "Остаться" : "Отмена"}
+              {confirm.kind === "leave" ? "Остаться" : missingMedia ? "Понятно" : "Отмена"}
             </button>
             {confirm.kind === "leave" ? (
               <>
@@ -915,7 +925,7 @@ export default function LiveMeetingRoom({
                   </button>
                 )}
               </>
-            ) : (
+            ) : !missingMedia && (
               <button
                 disabled={busy || staleStop || (stopRequested && !connected)}
                 className="meeting-button danger"
