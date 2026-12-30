@@ -106,6 +106,18 @@ test("distinguishes saving from capturing and disables repeated stops", () => {
   assert.equal(state.stopping, true);
   assert.equal(state.label, "Сохраняем запись");
 });
+test("a stop confirmation is tied to the current recording, including startup", () => {
+  const first = { ...row("starting"), id: "first" };
+  assert.equal(recordingState([first]).pendingId, "first");
+  assert.equal(recordingState([{ ...first, status: "recording" }]).pendingId, "first");
+  assert.equal(recordingState([row("transcribing")]).pendingId, undefined);
+  assert.equal(recordingState([row("transcribing"), { ...row("recording"), id: "second" }]).pendingId, "second");
+});
+test("a failed transcription does not imply the recording was lost", () => {
+  const saved = recordingState([{ ...row("failed"), downloadable: true }]);
+  assert.match(saved.label, /Запись сохранена/);
+  assert.equal(recordingState([row("failed")]).label, "Ошибка записи");
+});
 test("does not keep an older failure after a newer recording succeeds", () => {
   const state = recordingState([row("failed", "Old error"), row("ready")]);
   assert.equal(state.error, "");

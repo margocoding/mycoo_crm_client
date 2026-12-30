@@ -9,6 +9,7 @@ export function recordingState(recordings: LiveMeeting["recordings"]) {
     latest?.error ||
     (latest?.status === "failed" ? "Не удалось обработать запись." : "");
   const capturing = latest?.status === "recording" && !error;
+  const saved = latest?.downloadable && latest.status === "failed";
   const labels: Record<string, string> = {
     starting: "Запись запускается",
     recording: "Идёт запись",
@@ -18,13 +19,14 @@ export function recordingState(recordings: LiveMeeting["recordings"]) {
   };
   return {
     pending: !!pending,
+    pendingId: pending?.id,
     stopping: pending?.status === "stopping",
     capturing,
     error,
     label: error
-      ? "Ошибка записи"
+      ? saved ? "Запись сохранена · ошибка расшифровки" : "Ошибка записи"
       : labels[latest?.status || ""] || "Запись выключена",
-    description: error
+    description: saved ? "Запись можно открыть. Расшифровка не готова." : error
       ? "Статус записи не подтверждён. Проверьте сообщение об ошибке."
       : capturing
         ? "Аудио записывается для подготовки протокола"

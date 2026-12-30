@@ -51,7 +51,9 @@ import { useMeetingReactions } from "./useMeetingReactions";
 import type { MeetingReaction } from "./meeting-reactions";
 
 type Confirmation =
-  { kind: "leave" | "record" } | { kind: "remove"; personId: string };
+  | { kind: "leave" | "record" }
+  | { kind: "stop-record"; recordingId?: string }
+  | { kind: "remove"; personId: string };
 type Person = CallMeeting["participants"][number];
 
 export default function LiveMeetingRoom({
@@ -211,6 +213,7 @@ export default function LiveMeetingRoom({
       ? recordingState(meeting.recordings || [])
       : {
           pending: meeting.recordingActive,
+          pendingId: undefined,
           stopping: false,
           capturing: meeting.recordingActive,
           error: "",
@@ -219,6 +222,12 @@ export default function LiveMeetingRoom({
             ? "Аудио записывается для подготовки протокола"
             : "Запись выключена",
         };
+  const stopRequested = confirm?.kind === "stop-record";
+  const staleStop = stopRequested && (!meeting.canRecord || !recording.pending ||
+    recording.stopping || confirm.recordingId !== recording.pendingId);
+  useEffect(() => {
+    if (staleStop) setConfirm(null);
+  }, [staleStop]);
   const elapsed = Math.max(
     0,
     Math.floor(
@@ -779,7 +788,7 @@ export default function LiveMeetingRoom({
                 disabled={busy || recording.stopping || !connected}
                 onClick={() =>
                   recording.pending
-                    ? void control("stop-record")
+                    ? setConfirm({ kind: "stop-record", recordingId: recording.pendingId })
                     : setConfirm({ kind: "record" })
                 }
               >
@@ -848,7 +857,7 @@ export default function LiveMeetingRoom({
       {confirm && (
         <MeetingDialog
           title={
-            confirm.kind === "leave"
+            stopRequested ? "Остановить запись?" : confirm.kind === "leave"
               ? "Выйти из встречи?"
               : confirm.kind === "record"
                 ? "Начать запись?"
@@ -859,7 +868,9 @@ export default function LiveMeetingRoom({
           }}
         >
           <p className="text-sm leading-6 text-fog">
-            {confirm.kind === "leave"
+            {stopRequested
+              ? "Встреча продолжится. Чтобы записать оставшуюся часть разговора, нужно будет начать новую запись."
+              : confirm.kind === "leave"
               ? meeting.canHost
                 ? "Можно выйти самому или завершить встречу для всех участников."
                 : "Остальные участники смогут продолжить разговор."
@@ -906,19 +917,19 @@ export default function LiveMeetingRoom({
               </>
             ) : (
               <button
-                disabled={busy}
+                disabled={busy || staleStop || (stopRequested && !connected)}
                 className="meeting-button danger"
                 onClick={() =>
                   void run(async () => {
                     await action(
-                      confirm.kind === "record" ? "record" : "remove",
+                      confirm.kind,
                       confirm.kind === "remove" ? confirm.personId : undefined,
                     );
                     setConfirm(null);
                   })
                 }
               >
-                {confirm.kind === "record" ? "Начать запись" : "Удалить"}
+                {confirm.kind === "record" ? "Начать запись" : confirm.kind === "stop-record" ? "Остановить запись" : "Удалить"}
               </button>
             )}
           </div>
